@@ -1,0 +1,12 @@
+{
+  "compute_eff": 1.0,
+  "dma_eff": 0.014179165605262356,
+  "latency_scale": 83.17750234529112,
+  "launch_scale": 1.4067268893661593,
+  "metadata": {
+    "fit_samples": 27,
+    "holdout_samples": 9,
+    "method": "least_squares(log-ratio residuals, trf)",
+    "sim_backend": "cpp"
+  }
+}
