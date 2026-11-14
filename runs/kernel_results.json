@@ -1,0 +1,1511 @@
+{
+  "exec_backend": "sim",
+  "host": "[InductorTune] exec_backend=sim | torch 2.15.0 | cuda unavailable | triton unavailable | device=cpu | dtype=float32 | Darwin arm64",
+  "capabilities": {
+    "exec_backend": "sim",
+    "torch_version": "2.15.0",
+    "cuda_available": false,
+    "cuda_version": null,
+    "triton_available": false,
+    "triton_version": null,
+    "device": "cpu",
+    "default_dtype": "float32",
+    "cpu_threads": 4,
+    "platform": "Darwin arm64",
+    "python_version": "3.11.14"
+  },
+  "cuda_note": "not measured on this host (no CUDA)",
+  "spec": "cnm_v1: 16 cores x 256 KiB SRAM, 1024 GB/s HBM, 512 GB/s DMA, 64 TFLOP/s peak",
+  "theta": {
+    "compute_eff": 1.0,
+    "dma_eff": 0.009070043213157509,
+    "latency_scale": 72.32340108544918,
+    "launch_scale": 0.00010009041316483896,
+    "metadata": {
+      "fit_samples": 27,
+      "holdout_samples": 9,
+      "method": "least_squares(log-ratio residuals, trf)",
+      "sim_backend": "cpp"
+    }
+  },
+  "smoke": false,
+  "shapes": [
+    {
+      "kind": "gemm",
+      "problem": {
+        "op": "gemm",
+        "M": 4096,
+        "N": 4096,
+        "K": 4096,
+        "batch": 1,
+        "dtype": "float32",
+        "elem_bytes": 4
+      },
+      "shape": "4096x4096x4096",
+      "tuning": {
+        "op": "gemm",
+        "problem": {
+          "op": "gemm",
+          "M": 4096,
+          "N": 4096,
+          "K": 4096,
+          "batch": 1,
+          "dtype": "float32",
+          "elem_bytes": 4
+        },
+        "best_config": {
+          "block_m": 128,
+          "block_n": 128,
+          "block_k": 64,
+          "group_m": 8,
+          "num_warps": 4,
+          "num_stages": 2,
+          "grid_mapping": "swizzle_grouped",
+          "load_style": "dma_double_buffered",
+          "buffer_budget_bytes": 0,
+          "layout": "row_major",
+          "row_padding_elems": 1
+        },
+        "predicted_ns": 853775273.4963758,
+        "measured_ns": 1630374875.0,
+        "baseline_ns": 376040625.0,
+        "baseline_name": "torch.mm eager",
+        "speedup_vs_baseline": 0.23064672472948897,
+        "simulated_speedup_vs_baseline": 1.404033798542635,
+        "candidates": 3456,
+        "legal": 1272,
+        "benchmarked": 3,
+        "prune_report": {
+          "total": 3456,
+          "legal": 1272,
+          "eliminated": 2184,
+          "eliminated_fraction": 0.631944,
+          "rejected_by_rule": {
+            "fits_scratchpad": 768,
+            "divisibility": 0,
+            "dma_burst_legal": 1296,
+            "bank_conflict_free": 0,
+            "warp_occupancy": 120,
+            "grid_bound": 0
+          },
+          "per_rule_failures": {
+            "fits_scratchpad": 768,
+            "divisibility": 0,
+            "dma_burst_legal": 1296,
+            "bank_conflict_free": 0,
+            "warp_occupancy": 600,
+            "grid_bound": 0
+          },
+          "examples": {
+            "dma_burst_legal": "16x32x16 g1 w4 s2 row_major/dma_bulk: burst 128 B < min burst 512 B",
+            "warp_occupancy": "64x128x128 g1 w4 s3 row_major/dma_bulk: 3-stage pipeline needs 327680 B > 262144 B",
+            "fits_scratchpad": "128x128x128 g1 w4 s2 row_major/dma_double_buffered: working set 393216 B > scratchpad 262144 B"
+          }
+        },
+        "table": [
+          {
+            "rank_predicted": 0,
+            "config": {
+              "block_m": 128,
+              "block_n": 128,
+              "block_k": 64,
+              "group_m": 8,
+              "num_warps": 8,
+              "num_stages": 2,
+              "grid_mapping": "swizzle_grouped",
+              "load_style": "dma_double_buffered",
+              "buffer_budget_bytes": 0,
+              "layout": "row_major",
+              "row_padding_elems": 1
+            },
+            "predicted_ns": 852555130.753,
+            "predicted_raw_spec_ns": 93455310719.163,
+            "measured_ns": 1674913792.0,
+            "measured_p10_ns": 1674913792.0,
+            "measured_p90_ns": 1674913792.0,
+            "measured_gflops": 82.057,
+            "measured_gbps": 0.0,
+            "sram_bytes": 262144,
+            "roofline_bound": "bandwidth"
+          },
+          {
+            "rank_predicted": 1,
+            "config": {
+              "block_m": 128,
+              "block_n": 128,
+              "block_k": 64,
+              "group_m": 8,
+              "num_warps": 4,
+              "num_stages": 2,
+              "grid_mapping": "swizzle_grouped",
+              "load_style": "dma_double_buffered",
+              "buffer_budget_bytes": 0,
+              "layout": "row_major",
+              "row_padding_elems": 1
+            },
+            "predicted_ns": 853775273.496,
+            "predicted_raw_spec_ns": 93455327589.813,
+            "measured_ns": 1630374875.0,
+            "measured_p10_ns": 1630374875.0,
+            "measured_p90_ns": 1630374875.0,
+            "measured_gflops": 84.299,
+            "measured_gbps": 0.0,
+            "sram_bytes": 262144,
+            "roofline_bound": "bandwidth"
+          },
+          {
+            "rank_predicted": 2,
+            "config": {
+              "block_m": 128,
+              "block_n": 128,
+              "block_k": 32,
+              "group_m": 8,
+              "num_warps": 8,
+              "num_stages": 2,
+              "grid_mapping": "swizzle_grouped",
+              "load_style": "dma_double_buffered",
+              "buffer_budget_bytes": 0,
+              "layout": "row_major",
+              "row_padding_elems": 1
+            },
+            "predicted_ns": 1014901309.699,
+            "predicted_raw_spec_ns": 111137734247.006,
+            "measured_ns": 2826901917.0,
+            "measured_p10_ns": 2826901917.0,
+            "measured_p90_ns": 2826901917.0,
+            "measured_gflops": 48.618,
+            "measured_gbps": 0.0,
+            "sram_bytes": 196608,
+            "roofline_bound": "bandwidth"
+          }
+        ],
+        "tuning_time_s": 9.339033000025665,
+        "exec_backend": "cpp",
+        "cache_hit": false,
+        "extra": {
+          "baseline_measured_ns": 376040625.0,
+          "simulated_baseline_ns": 1198729340.3488936,
+          "top1_hit": true,
+          "cache_status": "disabled",
+          "layout": "row_major",
+          "space_size": 3456,
+          "pruned": 2184,
+          "eliminated_fraction": 0.631944,
+          "spec_name": "cnm_v1",
+          "tuning_time_s_measured": 9.339033000025665
+        }
+      },
+      "cost_model": {
+        "mae_ns": 1136986290.0173333,
+        "mape_pct": 53.610073112159675,
+        "spearman": 0.5,
+        "top1_hit": false,
+        "benchmarked": 3
+      },
+      "baseline_eager": {
+        "median_ns": 416886062.0,
+        "p10_ns": 403081166.0,
+        "p90_ns": 403081166.0,
+        "stddev_ns": 13804896.0,
+        "iters": 2
+      },
+      "baseline_inductor": {
+        "median_ns": 327603666.5,
+        "p10_ns": 322173833.0,
+        "p90_ns": 322173833.0,
+        "stddev_ns": 5429833.5,
+        "iters": 2
+      },
+      "inductor_compile_s": 0.006628292001551017,
+      "speedup_vs_eager": 0.2556995132791163,
+      "speedup_vs_inductor": 0.20093763190505495,
+      "simulated_speedup": 1.404033798542635
+    },
+    {
+      "kind": "gemm",
+      "problem": {
+        "op": "gemm",
+        "M": 8192,
+        "N": 4096,
+        "K": 4096,
+        "batch": 1,
+        "dtype": "float32",
+        "elem_bytes": 4
+      },
+      "shape": "8192x4096x4096",
+      "tuning": {
+        "op": "gemm",
+        "problem": {
+          "op": "gemm",
+          "M": 8192,
+          "N": 4096,
+          "K": 4096,
+          "batch": 1,
+          "dtype": "float32",
+          "elem_bytes": 4
+        },
+        "best_config": {
+          "block_m": 128,
+          "block_n": 128,
+          "block_k": 64,
+          "group_m": 8,
+          "num_warps": 8,
+          "num_stages": 2,
+          "grid_mapping": "swizzle_grouped",
+          "load_style": "dma_double_buffered",
+          "buffer_budget_bytes": 0,
+          "layout": "row_major",
+          "row_padding_elems": 1
+        },
+        "predicted_ns": 1705109961.2557406,
+        "measured_ns": 3172818125.0,
+        "baseline_ns": 731476875.0,
+        "baseline_name": "torch.mm eager",
+        "speedup_vs_baseline": 0.23054484883214035,
+        "simulated_speedup_vs_baseline": 1.4060434429002733,
+        "candidates": 3456,
+        "legal": 1272,
+        "benchmarked": 3,
+        "prune_report": {
+          "total": 3456,
+          "legal": 1272,
+          "eliminated": 2184,
+          "eliminated_fraction": 0.631944,
+          "rejected_by_rule": {
+            "fits_scratchpad": 768,
+            "divisibility": 0,
+            "dma_burst_legal": 1296,
+            "bank_conflict_free": 0,
+            "warp_occupancy": 120,
+            "grid_bound": 0
+          },
+          "per_rule_failures": {
+            "fits_scratchpad": 768,
+            "divisibility": 0,
+            "dma_burst_legal": 1296,
+            "bank_conflict_free": 0,
+            "warp_occupancy": 600,
+            "grid_bound": 0
+          },
+          "examples": {
+            "dma_burst_legal": "16x32x16 g1 w4 s2 row_major/dma_bulk: burst 128 B < min burst 512 B",
+            "warp_occupancy": "64x128x128 g1 w4 s3 row_major/dma_bulk: 3-stage pipeline needs 327680 B > 262144 B",
+            "fits_scratchpad": "128x128x128 g1 w4 s2 row_major/dma_double_buffered: working set 393216 B > scratchpad 262144 B"
+          }
+        },
+        "table": [
+          {
+            "rank_predicted": 0,
+            "config": {
+              "block_m": 128,
+              "block_n": 128,
+              "block_k": 64,
+              "group_m": 8,
+              "num_warps": 8,
+              "num_stages": 2,
+              "grid_mapping": "swizzle_grouped",
+              "load_style": "dma_double_buffered",
+              "buffer_budget_bytes": 0,
+              "layout": "row_major",
+              "row_padding_elems": 1
+            },
+            "predicted_ns": 1705109961.256,
+            "predicted_raw_spec_ns": 186910618638.327,
+            "measured_ns": 3172818125.0,
+            "measured_p10_ns": 3172818125.0,
+            "measured_p90_ns": 3172818125.0,
+            "measured_gflops": 86.635,
+            "measured_gbps": 0.0,
+            "sram_bytes": 262144,
+            "roofline_bound": "bandwidth"
+          },
+          {
+            "rank_predicted": 1,
+            "config": {
+              "block_m": 128,
+              "block_n": 128,
+              "block_k": 64,
+              "group_m": 8,
+              "num_warps": 4,
+              "num_stages": 2,
+              "grid_mapping": "swizzle_grouped",
+              "load_style": "dma_double_buffered",
+              "buffer_budget_bytes": 0,
+              "layout": "row_major",
+              "row_padding_elems": 1
+            },
+            "predicted_ns": 1707550246.743,
+            "predicted_raw_spec_ns": 186910652379.625,
+            "measured_ns": 3279822667.0,
+            "measured_p10_ns": 3279822667.0,
+            "measured_p90_ns": 3279822667.0,
+            "measured_gflops": 83.809,
+            "measured_gbps": 0.0,
+            "sram_bytes": 262144,
+            "roofline_bound": "bandwidth"
+          },
+          {
+            "rank_predicted": 2,
+            "config": {
+              "block_m": 128,
+              "block_n": 128,
+              "block_k": 32,
+              "group_m": 8,
+              "num_warps": 8,
+              "num_stages": 2,
+              "grid_mapping": "swizzle_grouped",
+              "load_style": "dma_double_buffered",
+              "buffer_budget_bytes": 0,
+              "layout": "row_major",
+              "row_padding_elems": 1
+            },
+            "predicted_ns": 2029802319.147,
+            "predicted_raw_spec_ns": 222275465694.012,
+            "measured_ns": 7739788041.0,
+            "measured_p10_ns": 7739788041.0,
+            "measured_p90_ns": 7739788041.0,
+            "measured_gflops": 35.515,
+            "measured_gbps": 0.0,
+            "sram_bytes": 196608,
+            "roofline_bound": "bandwidth"
+          }
+        ],
+        "tuning_time_s": 19.307189458981156,
+        "exec_backend": "cpp",
+        "cache_hit": false,
+        "extra": {
+          "baseline_measured_ns": 731476875.0,
+          "simulated_baseline_ns": 2397458680.447573,
+          "top1_hit": true,
+          "cache_status": "disabled",
+          "layout": "row_major",
+          "space_size": 3456,
+          "pruned": 2184,
+          "eliminated_fraction": 0.631944,
+          "spec_name": "cnm_v1",
+          "tuning_time_s_measured": 19.307189458981156
+        }
+      },
+      "cost_model": {
+        "mae_ns": 2916655435.2846665,
+        "mape_pct": 55.990330074466996,
+        "spearman": 1.0,
+        "top1_hit": true,
+        "benchmarked": 3
+      },
+      "baseline_eager": {
+        "median_ns": 537190520.5,
+        "p10_ns": 528162625.0,
+        "p90_ns": 528162625.0,
+        "stddev_ns": 9027895.5,
+        "iters": 2
+      },
+      "baseline_inductor": {
+        "median_ns": 794114395.5,
+        "p10_ns": 574517250.0,
+        "p90_ns": 574517250.0,
+        "stddev_ns": 219597145.5,
+        "iters": 2
+      },
+      "inductor_compile_s": 0.009166832984192297,
+      "speedup_vs_eager": 0.16931021550439485,
+      "speedup_vs_inductor": 0.2502867684859812,
+      "simulated_speedup": 1.4060434429002733
+    },
+    {
+      "kind": "gemm",
+      "problem": {
+        "op": "gemm",
+        "M": 1,
+        "N": 4096,
+        "K": 4096,
+        "batch": 1,
+        "dtype": "float32",
+        "elem_bytes": 4
+      },
+      "shape": "1x4096x4096",
+      "tuning": {
+        "op": "gemm",
+        "problem": {
+          "op": "gemm",
+          "M": 1,
+          "N": 4096,
+          "K": 4096,
+          "batch": 1,
+          "dtype": "float32",
+          "elem_bytes": 4
+        },
+        "best_config": {
+          "block_m": 32,
+          "block_n": 128,
+          "block_k": 128,
+          "group_m": 8,
+          "num_warps": 8,
+          "num_stages": 2,
+          "grid_mapping": "swizzle_grouped",
+          "load_style": "dma_double_buffered",
+          "buffer_budget_bytes": 0,
+          "layout": "row_major",
+          "row_padding_elems": 1
+        },
+        "predicted_ns": 23320005.527883247,
+        "measured_ns": 12045437.0,
+        "baseline_ns": 2668833.0,
+        "baseline_name": "torch.mm eager",
+        "speedup_vs_baseline": 0.22156381707031467,
+        "simulated_speedup_vs_baseline": 1.6063586298690602,
+        "candidates": 3456,
+        "legal": 1272,
+        "benchmarked": 4,
+        "prune_report": {
+          "total": 3456,
+          "legal": 1272,
+          "eliminated": 2184,
+          "eliminated_fraction": 0.631944,
+          "rejected_by_rule": {
+            "fits_scratchpad": 768,
+            "divisibility": 0,
+            "dma_burst_legal": 1296,
+            "bank_conflict_free": 0,
+            "warp_occupancy": 120,
+            "grid_bound": 0
+          },
+          "per_rule_failures": {
+            "fits_scratchpad": 768,
+            "divisibility": 0,
+            "dma_burst_legal": 1296,
+            "bank_conflict_free": 0,
+            "warp_occupancy": 600,
+            "grid_bound": 0
+          },
+          "examples": {
+            "dma_burst_legal": "16x32x16 g1 w4 s2 row_major/dma_bulk: burst 128 B < min burst 512 B",
+            "warp_occupancy": "64x128x128 g1 w4 s3 row_major/dma_bulk: 3-stage pipeline needs 327680 B > 262144 B",
+            "fits_scratchpad": "128x128x128 g1 w4 s2 row_major/dma_double_buffered: working set 393216 B > scratchpad 262144 B"
+          }
+        },
+        "table": [
+          {
+            "rank_predicted": 0,
+            "config": {
+              "block_m": 32,
+              "block_n": 128,
+              "block_k": 128,
+              "group_m": 8,
+              "num_warps": 8,
+              "num_stages": 2,
+              "grid_mapping": "swizzle_grouped",
+              "load_style": "dma_double_buffered",
+              "buffer_budget_bytes": 0,
+              "layout": "row_major",
+              "row_padding_elems": 1
+            },
+            "predicted_ns": 23320005.528,
+            "predicted_raw_spec_ns": 2557537253.6,
+            "measured_ns": 12045437.0,
+            "measured_p10_ns": 11321708.0,
+            "measured_p90_ns": 11321708.0,
+            "measured_gflops": 2.786,
+            "measured_gbps": 0.0,
+            "sram_bytes": 196608,
+            "roofline_bound": "bandwidth"
+          },
+          {
+            "rank_predicted": 1,
+            "config": {
+              "block_m": 32,
+              "block_n": 128,
+              "block_k": 64,
+              "group_m": 8,
+              "num_warps": 8,
+              "num_stages": 2,
+              "grid_mapping": "swizzle_grouped",
+              "load_style": "dma_double_buffered",
+              "buffer_budget_bytes": 0,
+              "layout": "row_major",
+              "row_padding_elems": 1
+            },
+            "predicted_ns": 23350725.528,
+            "predicted_raw_spec_ns": 2557537678.359,
+            "measured_ns": 32890062.5,
+            "measured_p10_ns": 30272958.0,
+            "measured_p90_ns": 30272958.0,
+            "measured_gflops": 1.02,
+            "measured_gbps": 0.0,
+            "sram_bytes": 114688,
+            "roofline_bound": "bandwidth"
+          },
+          {
+            "rank_predicted": 2,
+            "config": {
+              "block_m": 32,
+              "block_n": 128,
+              "block_k": 128,
+              "group_m": 8,
+              "num_warps": 4,
+              "num_stages": 2,
+              "grid_mapping": "swizzle_grouped",
+              "load_style": "dma_double_buffered",
+              "buffer_budget_bytes": 0,
+              "layout": "row_major",
+              "row_padding_elems": 1
+            },
+            "predicted_ns": 23358134.989,
+            "predicted_raw_spec_ns": 2557537780.808,
+            "measured_ns": 16652458.5,
+            "measured_p10_ns": 14073500.0,
+            "measured_p90_ns": 14073500.0,
+            "measured_gflops": 2.015,
+            "measured_gbps": 0.0,
+            "sram_bytes": 196608,
+            "roofline_bound": "bandwidth"
+          },
+          {
+            "rank_predicted": 3,
+            "config": {
+              "block_m": 32,
+              "block_n": 128,
+              "block_k": 64,
+              "group_m": 8,
+              "num_warps": 4,
+              "num_stages": 2,
+              "grid_mapping": "swizzle_grouped",
+              "load_style": "dma_double_buffered",
+              "buffer_budget_bytes": 0,
+              "layout": "row_major",
+              "row_padding_elems": 1
+            },
+            "predicted_ns": 23388854.989,
+            "predicted_raw_spec_ns": 2557538205.567,
+            "measured_ns": 31621375.5,
+            "measured_p10_ns": 28301584.0,
+            "measured_p90_ns": 28301584.0,
+            "measured_gflops": 1.061,
+            "measured_gbps": 0.0,
+            "sram_bytes": 114688,
+            "roofline_bound": "bandwidth"
+          }
+        ],
+        "tuning_time_s": 1.0648537919914816,
+        "exec_backend": "cpp",
+        "cache_hit": false,
+        "extra": {
+          "baseline_measured_ns": 2668833.0,
+          "simulated_baseline_ns": 37460292.12830944,
+          "top1_hit": true,
+          "cache_status": "disabled",
+          "layout": "row_major",
+          "space_size": 3456,
+          "pruned": 2184,
+          "eliminated_fraction": 0.631944,
+          "spec_name": "cnm_v1",
+          "tuning_time_s_measured": 1.0648537919914816
+        }
+      },
+      "cost_model": {
+        "mae_ns": 8938025.625,
+        "mape_pct": 47.22677256363709,
+        "spearman": 0.39999999999999997,
+        "top1_hit": true,
+        "benchmarked": 4
+      },
+      "baseline_eager": {
+        "median_ns": 3086562.5,
+        "p10_ns": 3054125.0,
+        "p90_ns": 3054125.0,
+        "stddev_ns": 32437.5,
+        "iters": 2
+      },
+      "baseline_inductor": {
+        "median_ns": 3505125.0,
+        "p10_ns": 2481125.0,
+        "p90_ns": 2481125.0,
+        "stddev_ns": 1024000.0,
+        "iters": 2
+      },
+      "inductor_compile_s": 0.0012961669999640435,
+      "speedup_vs_eager": 0.2562432977732564,
+      "speedup_vs_inductor": 0.2909919332939104,
+      "simulated_speedup": 1.6063586298690602
+    },
+    {
+      "kind": "gemm",
+      "problem": {
+        "op": "gemm",
+        "M": 1,
+        "N": 1024,
+        "K": 4096,
+        "batch": 1,
+        "dtype": "float32",
+        "elem_bytes": 4
+      },
+      "shape": "1x1024x4096",
+      "tuning": {
+        "op": "gemm",
+        "problem": {
+          "op": "gemm",
+          "M": 1,
+          "N": 1024,
+          "K": 4096,
+          "batch": 1,
+          "dtype": "float32",
+          "elem_bytes": 4
+        },
+        "best_config": {
+          "block_m": 32,
+          "block_n": 128,
+          "block_k": 128,
+          "group_m": 8,
+          "num_warps": 8,
+          "num_stages": 2,
+          "grid_mapping": "swizzle_grouped",
+          "load_style": "dma_double_buffered",
+          "buffer_budget_bytes": 0,
+          "layout": "row_major",
+          "row_padding_elems": 1
+        },
+        "predicted_ns": 5853239.734946034,
+        "measured_ns": 2000250.0,
+        "baseline_ns": 286708.0,
+        "baseline_name": "torch.mm eager",
+        "speedup_vs_baseline": 0.1433360829896263,
+        "simulated_speedup_vs_baseline": 1.938107091070909,
+        "candidates": 3456,
+        "legal": 1272,
+        "benchmarked": 4,
+        "prune_report": {
+          "total": 3456,
+          "legal": 1272,
+          "eliminated": 2184,
+          "eliminated_fraction": 0.631944,
+          "rejected_by_rule": {
+            "fits_scratchpad": 768,
+            "divisibility": 0,
+            "dma_burst_legal": 1296,
+            "bank_conflict_free": 0,
+            "warp_occupancy": 120,
+            "grid_bound": 0
+          },
+          "per_rule_failures": {
+            "fits_scratchpad": 768,
+            "divisibility": 0,
+            "dma_burst_legal": 1296,
+            "bank_conflict_free": 0,
+            "warp_occupancy": 600,
+            "grid_bound": 0
+          },
+          "examples": {
+            "dma_burst_legal": "16x32x16 g1 w4 s2 row_major/dma_bulk: burst 128 B < min burst 512 B",
+            "warp_occupancy": "64x128x128 g1 w4 s3 row_major/dma_bulk: 3-stage pipeline needs 327680 B > 262144 B",
+            "fits_scratchpad": "128x128x128 g1 w4 s2 row_major/dma_double_buffered: working set 393216 B > scratchpad 262144 B"
+          }
+        },
+        "table": [
+          {
+            "rank_predicted": 0,
+            "config": {
+              "block_m": 32,
+              "block_n": 128,
+              "block_k": 128,
+              "group_m": 8,
+              "num_warps": 8,
+              "num_stages": 2,
+              "grid_mapping": "swizzle_grouped",
+              "load_style": "dma_double_buffered",
+              "buffer_budget_bytes": 0,
+              "layout": "row_major",
+              "row_padding_elems": 1
+            },
+            "predicted_ns": 5853239.735,
+            "predicted_raw_spec_ns": 639386731.598,
+            "measured_ns": 2000250.0,
+            "measured_p10_ns": 1896625.0,
+            "measured_p90_ns": 1896625.0,
+            "measured_gflops": 4.194,
+            "measured_gbps": 0.0,
+            "sram_bytes": 196608,
+            "roofline_bound": "bandwidth"
+          },
+          {
+            "rank_predicted": 1,
+            "config": {
+              "block_m": 32,
+              "block_n": 128,
+              "block_k": 64,
+              "group_m": 8,
+              "num_warps": 8,
+              "num_stages": 2,
+              "grid_mapping": "swizzle_grouped",
+              "load_style": "dma_double_buffered",
+              "buffer_budget_bytes": 0,
+              "layout": "row_major",
+              "row_padding_elems": 1
+            },
+            "predicted_ns": 5860919.735,
+            "predicted_raw_spec_ns": 639386837.788,
+            "measured_ns": 4570000.0,
+            "measured_p10_ns": 4226875.0,
+            "measured_p90_ns": 4226875.0,
+            "measured_gflops": 1.836,
+            "measured_gbps": 0.0,
+            "sram_bytes": 114688,
+            "roofline_bound": "bandwidth"
+          },
+          {
+            "rank_predicted": 2,
+            "config": {
+              "block_m": 32,
+              "block_n": 128,
+              "block_k": 128,
+              "group_m": 8,
+              "num_warps": 4,
+              "num_stages": 2,
+              "grid_mapping": "swizzle_grouped",
+              "load_style": "dma_double_buffered",
+              "buffer_budget_bytes": 0,
+              "layout": "row_major",
+              "row_padding_elems": 1
+            },
+            "predicted_ns": 5872304.465,
+            "predicted_raw_spec_ns": 639386995.202,
+            "measured_ns": 2063437.5,
+            "measured_p10_ns": 2013709.0,
+            "measured_p90_ns": 2013709.0,
+            "measured_gflops": 4.065,
+            "measured_gbps": 0.0,
+            "sram_bytes": 196608,
+            "roofline_bound": "bandwidth"
+          },
+          {
+            "rank_predicted": 3,
+            "config": {
+              "block_m": 32,
+              "block_n": 128,
+              "block_k": 64,
+              "group_m": 8,
+              "num_warps": 4,
+              "num_stages": 2,
+              "grid_mapping": "swizzle_grouped",
+              "load_style": "dma_double_buffered",
+              "buffer_budget_bytes": 0,
+              "layout": "row_major",
+              "row_padding_elems": 1
+            },
+            "predicted_ns": 5879984.465,
+            "predicted_raw_spec_ns": 639387101.392,
+            "measured_ns": 4088187.5,
+            "measured_p10_ns": 3862209.0,
+            "measured_p90_ns": 3862209.0,
+            "measured_gflops": 2.052,
+            "measured_gbps": 0.0,
+            "sram_bytes": 114688,
+            "roofline_bound": "bandwidth"
+          }
+        ],
+        "tuning_time_s": 0.5768877499795053,
+        "exec_backend": "cpp",
+        "cache_hit": false,
+        "extra": {
+          "baseline_measured_ns": 286708.0,
+          "simulated_baseline_ns": 11344205.436036916,
+          "top1_hit": true,
+          "cache_status": "disabled",
+          "layout": "row_major",
+          "space_size": 3456,
+          "pruned": 2184,
+          "eliminated_fraction": 0.631944,
+          "spec_name": "cnm_v1",
+          "tuning_time_s_measured": 0.5768877499795053
+        }
+      },
+      "cost_model": {
+        "mae_ns": 2686143.35,
+        "mape_pct": 112.32254465806318,
+        "spearman": 0.39999999999999997,
+        "top1_hit": true,
+        "benchmarked": 4
+      },
+      "baseline_eager": {
+        "median_ns": 381625.0,
+        "p10_ns": 274625.0,
+        "p90_ns": 274625.0,
+        "stddev_ns": 107000.0,
+        "iters": 2
+      },
+      "baseline_inductor": {
+        "median_ns": 327875.5,
+        "p10_ns": 288042.0,
+        "p90_ns": 288042.0,
+        "stddev_ns": 39833.5,
+        "iters": 2
+      },
+      "inductor_compile_s": 0.001060874987160787,
+      "speedup_vs_eager": 0.19078865141857268,
+      "speedup_vs_inductor": 0.16391726034245718,
+      "simulated_speedup": 1.938107091070909
+    },
+    {
+      "kind": "attention",
+      "problem": {
+        "op": "attention",
+        "B": 1,
+        "H": 8,
+        "S": 128,
+        "D": 64,
+        "dtype": "float32",
+        "elem_bytes": 4,
+        "causal": false
+      },
+      "shape": "B1H8S128D64",
+      "tuning": {
+        "op": "attention",
+        "problem": {
+          "op": "attention",
+          "B": 1,
+          "H": 8,
+          "S": 128,
+          "D": 64,
+          "dtype": "float32",
+          "elem_bytes": 4,
+          "causal": false
+        },
+        "best_config": {
+          "block_m": 128,
+          "block_n": 128,
+          "block_k": 32,
+          "group_m": 8,
+          "num_warps": 4,
+          "num_stages": 2,
+          "grid_mapping": "swizzle_grouped",
+          "load_style": "dma_double_buffered",
+          "buffer_budget_bytes": 0,
+          "layout": "row_major",
+          "row_padding_elems": 1
+        },
+        "predicted_ns": 307944.57184941764,
+        "measured_ns": 667291.5,
+        "baseline_ns": 188437.5,
+        "baseline_name": "F.scaled_dot_product_attention eager",
+        "speedup_vs_baseline": 0.2823915784930574,
+        "simulated_speedup_vs_baseline": 1.035431344731636,
+        "candidates": 1152,
+        "legal": 348,
+        "benchmarked": 4,
+        "prune_report": {
+          "total": 1152,
+          "legal": 348,
+          "eliminated": 804,
+          "eliminated_fraction": 0.697917,
+          "rejected_by_rule": {
+            "fits_scratchpad": 48,
+            "divisibility": 0,
+            "dma_burst_legal": 720,
+            "bank_conflict_free": 0,
+            "warp_occupancy": 36,
+            "grid_bound": 0
+          },
+          "per_rule_failures": {
+            "fits_scratchpad": 48,
+            "divisibility": 0,
+            "dma_burst_legal": 720,
+            "bank_conflict_free": 0,
+            "warp_occupancy": 36,
+            "grid_bound": 0
+          },
+          "examples": {
+            "dma_burst_legal": "16x32x32 g1 w4 s2 row_major/dma_bulk: burst 128 B < min burst 512 B",
+            "warp_occupancy": "64x128x64 g1 w4 s3 row_major/dma_bulk: 3-stage pipeline needs 294912 B > 262144 B",
+            "fits_scratchpad": "128x128x64 g1 w4 s2 row_major/dma_double_buffered: working set 393216 B > scratchpad 262144 B"
+          }
+        },
+        "table": [
+          {
+            "rank_predicted": 0,
+            "config": {
+              "block_m": 128,
+              "block_n": 128,
+              "block_k": 32,
+              "group_m": 8,
+              "num_warps": 8,
+              "num_stages": 2,
+              "grid_mapping": "swizzle_grouped",
+              "load_style": "dma_double_buffered",
+              "buffer_budget_bytes": 0,
+              "layout": "row_major",
+              "row_padding_elems": 1
+            },
+            "predicted_ns": 288879.841,
+            "predicted_raw_spec_ns": 26719217.683,
+            "measured_ns": 708979.0,
+            "measured_p10_ns": 679750.0,
+            "measured_p90_ns": 679750.0,
+            "measured_gflops": 47.328,
+            "measured_gbps": 0.0,
+            "sram_bytes": 262144,
+            "roofline_bound": "bandwidth"
+          },
+          {
+            "rank_predicted": 1,
+            "config": {
+              "block_m": 128,
+              "block_n": 64,
+              "block_k": 64,
+              "group_m": 8,
+              "num_warps": 8,
+              "num_stages": 2,
+              "grid_mapping": "swizzle_grouped",
+              "load_style": "dma_double_buffered",
+              "buffer_budget_bytes": 0,
+              "layout": "row_major",
+              "row_padding_elems": 1
+            },
+            "predicted_ns": 289119.841,
+            "predicted_raw_spec_ns": 26719221.001,
+            "measured_ns": 2009604.5,
+            "measured_p10_ns": 1337167.0,
+            "measured_p90_ns": 1337167.0,
+            "measured_gflops": 16.697,
+            "measured_gbps": 0.0,
+            "sram_bytes": 262144,
+            "roofline_bound": "bandwidth"
+          },
+          {
+            "rank_predicted": 2,
+            "config": {
+              "block_m": 128,
+              "block_n": 128,
+              "block_k": 32,
+              "group_m": 8,
+              "num_warps": 4,
+              "num_stages": 2,
+              "grid_mapping": "swizzle_grouped",
+              "load_style": "dma_double_buffered",
+              "buffer_budget_bytes": 0,
+              "layout": "row_major",
+              "row_padding_elems": 1
+            },
+            "predicted_ns": 307944.572,
+            "predicted_raw_spec_ns": 26719481.287,
+            "measured_ns": 667291.5,
+            "measured_p10_ns": 569791.0,
+            "measured_p90_ns": 569791.0,
+            "measured_gflops": 50.285,
+            "measured_gbps": 0.0,
+            "sram_bytes": 262144,
+            "roofline_bound": "bandwidth"
+          },
+          {
+            "rank_predicted": 3,
+            "config": {
+              "block_m": 128,
+              "block_n": 64,
+              "block_k": 64,
+              "group_m": 8,
+              "num_warps": 4,
+              "num_stages": 2,
+              "grid_mapping": "swizzle_grouped",
+              "load_style": "dma_double_buffered",
+              "buffer_budget_bytes": 0,
+              "layout": "row_major",
+              "row_padding_elems": 1
+            },
+            "predicted_ns": 308184.572,
+            "predicted_raw_spec_ns": 26719484.605,
+            "measured_ns": 886354.0,
+            "measured_p10_ns": 860208.0,
+            "measured_p90_ns": 860208.0,
+            "measured_gflops": 37.857,
+            "measured_gbps": 0.0,
+            "sram_bytes": 262144,
+            "roofline_bound": "bandwidth"
+          }
+        ],
+        "tuning_time_s": 0.10678020800696686,
+        "exec_backend": "cpp",
+        "cache_hit": false,
+        "extra": {
+          "baseline_measured_ns": 188437.5,
+          "simulated_baseline_ns": 318855.46213285037,
+          "top1_hit": true,
+          "cache_status": "disabled",
+          "layout": "row_major",
+          "space_size": 1152,
+          "pruned": 804,
+          "eliminated_fraction": 0.697917,
+          "spec_name": "cnm_v1",
+          "tuning_time_s_measured": 0.10678020800696686
+        }
+      },
+      "cost_model": {
+        "mae_ns": 769525.0434999999,
+        "mape_pct": 65.98721237735326,
+        "spearman": 0.0,
+        "top1_hit": false,
+        "benchmarked": 4
+      },
+      "baseline_eager": {
+        "median_ns": 243187.5,
+        "p10_ns": 223625.0,
+        "p90_ns": 223625.0,
+        "stddev_ns": 19562.5,
+        "iters": 2
+      },
+      "baseline_inductor": {
+        "median_ns": 306042.0,
+        "p10_ns": 284584.0,
+        "p90_ns": 284584.0,
+        "stddev_ns": 21458.0,
+        "iters": 2
+      },
+      "inductor_compile_s": 0.0013975830224808306,
+      "speedup_vs_eager": 0.3644396789109407,
+      "speedup_vs_inductor": 0.45863314608383293,
+      "simulated_speedup": 1.035431344731636
+    },
+    {
+      "kind": "attention",
+      "problem": {
+        "op": "attention",
+        "B": 1,
+        "H": 8,
+        "S": 512,
+        "D": 64,
+        "dtype": "float32",
+        "elem_bytes": 4,
+        "causal": false
+      },
+      "shape": "B1H8S512D64",
+      "tuning": {
+        "op": "attention",
+        "problem": {
+          "op": "attention",
+          "B": 1,
+          "H": 8,
+          "S": 512,
+          "D": 64,
+          "dtype": "float32",
+          "elem_bytes": 4,
+          "causal": false
+        },
+        "best_config": {
+          "block_m": 128,
+          "block_n": 128,
+          "block_k": 32,
+          "group_m": 8,
+          "num_warps": 4,
+          "num_stages": 2,
+          "grid_mapping": "swizzle_grouped",
+          "load_style": "dma_double_buffered",
+          "buffer_budget_bytes": 0,
+          "layout": "row_major",
+          "row_padding_elems": 1
+        },
+        "predicted_ns": 2557454.9786446462,
+        "measured_ns": 20442187.5,
+        "baseline_ns": 2553979.5,
+        "baseline_name": "F.scaled_dot_product_attention eager",
+        "speedup_vs_baseline": 0.12493670259114882,
+        "simulated_speedup_vs_baseline": 1.1051484683030104,
+        "candidates": 1152,
+        "legal": 348,
+        "benchmarked": 4,
+        "prune_report": {
+          "total": 1152,
+          "legal": 348,
+          "eliminated": 804,
+          "eliminated_fraction": 0.697917,
+          "rejected_by_rule": {
+            "fits_scratchpad": 48,
+            "divisibility": 0,
+            "dma_burst_legal": 720,
+            "bank_conflict_free": 0,
+            "warp_occupancy": 36,
+            "grid_bound": 0
+          },
+          "per_rule_failures": {
+            "fits_scratchpad": 48,
+            "divisibility": 0,
+            "dma_burst_legal": 720,
+            "bank_conflict_free": 0,
+            "warp_occupancy": 36,
+            "grid_bound": 0
+          },
+          "examples": {
+            "dma_burst_legal": "16x32x32 g1 w4 s2 row_major/dma_bulk: burst 128 B < min burst 512 B",
+            "warp_occupancy": "64x128x64 g1 w4 s3 row_major/dma_bulk: 3-stage pipeline needs 294912 B > 262144 B",
+            "fits_scratchpad": "128x128x64 g1 w4 s2 row_major/dma_double_buffered: working set 393216 B > scratchpad 262144 B"
+          }
+        },
+        "table": [
+          {
+            "rank_predicted": 0,
+            "config": {
+              "block_m": 128,
+              "block_n": 128,
+              "block_k": 32,
+              "group_m": 8,
+              "num_warps": 8,
+              "num_stages": 2,
+              "grid_mapping": "swizzle_grouped",
+              "load_style": "dma_double_buffered",
+              "buffer_budget_bytes": 0,
+              "layout": "row_major",
+              "row_padding_elems": 1
+            },
+            "predicted_ns": 2519325.518,
+            "predicted_raw_spec_ns": 267161905.571,
+            "measured_ns": 22059271.0,
+            "measured_p10_ns": 15590583.0,
+            "measured_p90_ns": 15590583.0,
+            "measured_gflops": 24.338,
+            "measured_gbps": 0.0,
+            "sram_bytes": 262144,
+            "roofline_bound": "bandwidth"
+          },
+          {
+            "rank_predicted": 1,
+            "config": {
+              "block_m": 128,
+              "block_n": 64,
+              "block_k": 64,
+              "group_m": 8,
+              "num_warps": 8,
+              "num_stages": 2,
+              "grid_mapping": "swizzle_grouped",
+              "load_style": "dma_double_buffered",
+              "buffer_budget_bytes": 0,
+              "layout": "row_major",
+              "row_padding_elems": 1
+            },
+            "predicted_ns": 2523165.518,
+            "predicted_raw_spec_ns": 267161958.666,
+            "measured_ns": 83031896.0,
+            "measured_p10_ns": 26374250.0,
+            "measured_p90_ns": 26374250.0,
+            "measured_gflops": 6.466,
+            "measured_gbps": 0.0,
+            "sram_bytes": 262144,
+            "roofline_bound": "bandwidth"
+          },
+          {
+            "rank_predicted": 2,
+            "config": {
+              "block_m": 128,
+              "block_n": 128,
+              "block_k": 32,
+              "group_m": 8,
+              "num_warps": 4,
+              "num_stages": 2,
+              "grid_mapping": "swizzle_grouped",
+              "load_style": "dma_double_buffered",
+              "buffer_budget_bytes": 0,
+              "layout": "row_major",
+              "row_padding_elems": 1
+            },
+            "predicted_ns": 2557454.979,
+            "predicted_raw_spec_ns": 267162432.779,
+            "measured_ns": 20442187.5,
+            "measured_p10_ns": 15826625.0,
+            "measured_p90_ns": 15826625.0,
+            "measured_gflops": 26.263,
+            "measured_gbps": 0.0,
+            "sram_bytes": 262144,
+            "roofline_bound": "bandwidth"
+          },
+          {
+            "rank_predicted": 3,
+            "config": {
+              "block_m": 128,
+              "block_n": 64,
+              "block_k": 64,
+              "group_m": 8,
+              "num_warps": 4,
+              "num_stages": 2,
+              "grid_mapping": "swizzle_grouped",
+              "load_style": "dma_double_buffered",
+              "buffer_budget_bytes": 0,
+              "layout": "row_major",
+              "row_padding_elems": 1
+            },
+            "predicted_ns": 2561294.979,
+            "predicted_raw_spec_ns": 267162485.874,
+            "measured_ns": 27664000.5,
+            "measured_p10_ns": 24311459.0,
+            "measured_p90_ns": 24311459.0,
+            "measured_gflops": 19.407,
+            "measured_gbps": 0.0,
+            "sram_bytes": 262144,
+            "roofline_bound": "bandwidth"
+          }
+        ],
+        "tuning_time_s": 0.6136986249766778,
+        "exec_backend": "cpp",
+        "cache_hit": false,
+        "extra": {
+          "baseline_measured_ns": 2553979.5,
+          "simulated_baseline_ns": 2826367.4524030387,
+          "top1_hit": true,
+          "cache_status": "disabled",
+          "layout": "row_major",
+          "space_size": 1152,
+          "pruned": 804,
+          "eliminated_fraction": 0.697917,
+          "spec_name": "cnm_v1",
+          "tuning_time_s_measured": 0.6136986249766778
+        }
+      },
+      "cost_model": {
+        "mae_ns": 35759028.501499996,
+        "mape_pct": 90.94281049010894,
+        "spearman": 0.0,
+        "top1_hit": false,
+        "benchmarked": 4
+      },
+      "baseline_eager": {
+        "median_ns": 2383895.5,
+        "p10_ns": 2092458.0,
+        "p90_ns": 2092458.0,
+        "stddev_ns": 291437.5,
+        "iters": 2
+      },
+      "baseline_inductor": {
+        "median_ns": 2960854.5,
+        "p10_ns": 2592459.0,
+        "p90_ns": 2592459.0,
+        "stddev_ns": 368395.5,
+        "iters": 2
+      },
+      "inductor_compile_s": 0.0012767500011250377,
+      "speedup_vs_eager": 0.1166164579989299,
+      "speedup_vs_inductor": 0.144840394404953,
+      "simulated_speedup": 1.1051484683030104
+    },
+    {
+      "kind": "attention",
+      "problem": {
+        "op": "attention",
+        "B": 1,
+        "H": 8,
+        "S": 2048,
+        "D": 64,
+        "dtype": "float32",
+        "elem_bytes": 4,
+        "causal": false
+      },
+      "shape": "B1H8S2048D64",
+      "tuning": {
+        "op": "attention",
+        "problem": {
+          "op": "attention",
+          "B": 1,
+          "H": 8,
+          "S": 2048,
+          "D": 64,
+          "dtype": "float32",
+          "elem_bytes": 4,
+          "causal": false
+        },
+        "best_config": {
+          "block_m": 128,
+          "block_n": 128,
+          "block_k": 32,
+          "group_m": 8,
+          "num_warps": 4,
+          "num_stages": 2,
+          "grid_mapping": "swizzle_grouped",
+          "load_style": "dma_double_buffered",
+          "buffer_budget_bytes": 0,
+          "layout": "row_major",
+          "row_padding_elems": 1
+        },
+        "predicted_ns": 33537072.185962606,
+        "measured_ns": 229201938.0,
+        "baseline_ns": 29626229.5,
+        "baseline_name": "F.scaled_dot_product_attention eager",
+        "speedup_vs_baseline": 0.129258198069861,
+        "simulated_speedup_vs_baseline": 1.1648690044926133,
+        "candidates": 1152,
+        "legal": 348,
+        "benchmarked": 4,
+        "prune_report": {
+          "total": 1152,
+          "legal": 348,
+          "eliminated": 804,
+          "eliminated_fraction": 0.697917,
+          "rejected_by_rule": {
+            "fits_scratchpad": 48,
+            "divisibility": 0,
+            "dma_burst_legal": 720,
+            "bank_conflict_free": 0,
+            "warp_occupancy": 36,
+            "grid_bound": 0
+          },
+          "per_rule_failures": {
+            "fits_scratchpad": 48,
+            "divisibility": 0,
+            "dma_burst_legal": 720,
+            "bank_conflict_free": 0,
+            "warp_occupancy": 36,
+            "grid_bound": 0
+          },
+          "examples": {
+            "dma_burst_legal": "16x32x32 g1 w4 s2 row_major/dma_bulk: burst 128 B < min burst 512 B",
+            "warp_occupancy": "64x128x64 g1 w4 s3 row_major/dma_bulk: 3-stage pipeline needs 294912 B > 262144 B",
+            "fits_scratchpad": "128x128x64 g1 w4 s2 row_major/dma_double_buffered: working set 393216 B > scratchpad 262144 B"
+          }
+        },
+        "table": [
+          {
+            "rank_predicted": 0,
+            "config": {
+              "block_m": 128,
+              "block_n": 128,
+              "block_k": 32,
+              "group_m": 8,
+              "num_warps": 8,
+              "num_stages": 2,
+              "grid_mapping": "swizzle_grouped",
+              "load_style": "dma_double_buffered",
+              "buffer_budget_bytes": 0,
+              "layout": "row_major",
+              "row_padding_elems": 1
+            },
+            "predicted_ns": 33384554.343,
+            "predicted_raw_spec_ns": 3633354544.388,
+            "measured_ns": 406444166.5,
+            "measured_p10_ns": 376171500.0,
+            "measured_p90_ns": 376171500.0,
+            "measured_gflops": 21.134,
+            "measured_gbps": 0.0,
+            "sram_bytes": 262144,
+            "roofline_bound": "bandwidth"
+          },
+          {
+            "rank_predicted": 1,
+            "config": {
+              "block_m": 128,
+              "block_n": 64,
+              "block_k": 64,
+              "group_m": 8,
+              "num_warps": 8,
+              "num_stages": 2,
+              "grid_mapping": "swizzle_grouped",
+              "load_style": "dma_double_buffered",
+              "buffer_budget_bytes": 0,
+              "layout": "row_major",
+              "row_padding_elems": 1
+            },
+            "predicted_ns": 33445994.343,
+            "predicted_raw_spec_ns": 3633355393.906,
+            "measured_ns": 674256604.0,
+            "measured_p10_ns": 617494458.0,
+            "measured_p90_ns": 617494458.0,
+            "measured_gflops": 12.74,
+            "measured_gbps": 0.0,
+            "sram_bytes": 262144,
+            "roofline_bound": "bandwidth"
+          },
+          {
+            "rank_predicted": 2,
+            "config": {
+              "block_m": 128,
+              "block_n": 128,
+              "block_k": 32,
+              "group_m": 8,
+              "num_warps": 4,
+              "num_stages": 2,
+              "grid_mapping": "swizzle_grouped",
+              "load_style": "dma_double_buffered",
+              "buffer_budget_bytes": 0,
+              "layout": "row_major",
+              "row_padding_elems": 1
+            },
+            "predicted_ns": 33537072.186,
+            "predicted_raw_spec_ns": 3633356653.22,
+            "measured_ns": 229201938.0,
+            "measured_p10_ns": 226625167.0,
+            "measured_p90_ns": 226625167.0,
+            "measured_gflops": 37.478,
+            "measured_gbps": 0.0,
+            "sram_bytes": 262144,
+            "roofline_bound": "bandwidth"
+          },
+          {
+            "rank_predicted": 3,
+            "config": {
+              "block_m": 128,
+              "block_n": 64,
+              "block_k": 64,
+              "group_m": 8,
+              "num_warps": 4,
+              "num_stages": 2,
+              "grid_mapping": "swizzle_grouped",
+              "load_style": "dma_double_buffered",
+              "buffer_budget_bytes": 0,
+              "layout": "row_major",
+              "row_padding_elems": 1
+            },
+            "predicted_ns": 33598512.186,
+            "predicted_raw_spec_ns": 3633357502.737,
+            "measured_ns": 355187083.5,
+            "measured_p10_ns": 319275292.0,
+            "measured_p90_ns": 319275292.0,
+            "measured_gflops": 24.184,
+            "measured_gbps": 0.0,
+            "sram_bytes": 262144,
+            "roofline_bound": "bandwidth"
+          }
+        ],
+        "tuning_time_s": 6.2557685829815455,
+        "exec_backend": "cpp",
+        "cache_hit": false,
+        "extra": {
+          "baseline_measured_ns": 29626229.5,
+          "simulated_baseline_ns": 39066295.89085917,
+          "top1_hit": true,
+          "cache_status": "disabled",
+          "layout": "row_major",
+          "space_size": 1152,
+          "pruned": 804,
+          "eliminated_fraction": 0.697917,
+          "spec_name": "cnm_v1",
+          "tuning_time_s_measured": 6.2557685829815455
+        }
+      },
+      "cost_model": {
+        "mae_ns": 382780914.7355,
+        "mape_pct": 90.68356821152517,
+        "spearman": -0.6000000000000001,
+        "top1_hit": false,
+        "benchmarked": 4
+      },
+      "baseline_eager": {
+        "median_ns": 31032020.5,
+        "p10_ns": 29560250.0,
+        "p90_ns": 29560250.0,
+        "stddev_ns": 1471770.5,
+        "iters": 2
+      },
+      "baseline_inductor": {
+        "median_ns": 31201479.0,
+        "p10_ns": 30837125.0,
+        "p90_ns": 30837125.0,
+        "stddev_ns": 364354.0,
+        "iters": 2
+      },
+      "inductor_compile_s": 0.004681624996010214,
+      "speedup_vs_eager": 0.13539161479515938,
+      "speedup_vs_inductor": 0.13613095627489852,
+      "simulated_speedup": 1.1648690044926133
+    }
+  ],
+  "summary": {
+    "n_shapes": 7,
+    "mean_mape_pct": 73.82333021247348,
+    "mean_spearman": 0.24285714285714283,
+    "top1_hit_rate": 0.42857142857142855,
+    "total_benchmarked": 26,
+    "total_candidates": 17280,
+    "total_legal": 6132
+  }
+}

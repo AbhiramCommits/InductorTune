@@ -1,0 +1,58 @@
+{
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": [
+      "op",
+      "shapes",
+      "dtype",
+      "placement",
+      "layout",
+      "best_config",
+      "predicted_ns",
+      "measured_ns",
+      "sram_bytes",
+      "bytes_dma",
+      "confidence"
+    ],
+    "properties": {
+      "op": {
+        "type": "string"
+      },
+      "shapes": {
+        "type": "object"
+      },
+      "dtype": {
+        "type": "string"
+      },
+      "placement": {
+        "type": "string"
+      },
+      "layout": {
+        "type": "string"
+      },
+      "best_config": {
+        "type": "object"
+      },
+      "predicted_ns": {
+        "type": "number"
+      },
+      "measured_ns": {
+        "type": "number"
+      },
+      "sram_bytes": {
+        "type": "integer"
+      },
+      "bytes_dma": {
+        "type": "number"
+      },
+      "confidence": {
+        "type": "string",
+        "enum": [
+          "measured",
+          "model-only"
+        ]
+      }
+    }
+  }
+}

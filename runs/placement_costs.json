@@ -1,0 +1,864 @@
+{
+  "exec_backend": "sim",
+  "host": "[InductorTune] exec_backend=sim | torch 2.15.0 | cuda unavailable | triton unavailable | device=cpu | dtype=float32 | Darwin arm64",
+  "cuda_note": "not measured on this host (no CUDA)",
+  "spec": "cnm_v1: 16 cores x 256 KiB SRAM, 1024 GB/s HBM, 512 GB/s DMA, 64 TFLOP/s peak",
+  "schema": "/Users/abhiramkasireddi/InductorTune/runs/placement_costs.schema.json",
+  "entries": [
+    {
+      "op": "gemm",
+      "shapes": {
+        "M": 1024,
+        "N": 1024,
+        "K": 1024
+      },
+      "dtype": "float32",
+      "placement": "hbm",
+      "layout": "row_major",
+      "best_config": {
+        "block_m": 128,
+        "block_n": 128,
+        "block_k": 64,
+        "group_m": 8,
+        "num_warps": 8,
+        "num_stages": 2,
+        "grid_mapping": "swizzle_grouped",
+        "load_style": "dma_double_buffered",
+        "buffer_budget_bytes": 0,
+        "layout": "row_major",
+        "row_padding_elems": 1
+      },
+      "predicted_ns": 14070829.525403995,
+      "measured_ns": 20323979.0,
+      "sram_bytes": 262144,
+      "bytes_dma": 71303168.0,
+      "confidence": "measured",
+      "operand": "a",
+      "spec_name": "cnm_v1",
+      "exec_backend": "sim"
+    },
+    {
+      "op": "gemm",
+      "shapes": {
+        "M": 1024,
+        "N": 1024,
+        "K": 1024
+      },
+      "dtype": "float32",
+      "placement": "hbm",
+      "layout": "col_major",
+      "best_config": {
+        "block_m": 128,
+        "block_n": 128,
+        "block_k": 64,
+        "group_m": 8,
+        "num_warps": 4,
+        "num_stages": 2,
+        "grid_mapping": "swizzle_grouped",
+        "load_style": "dma_double_buffered",
+        "buffer_budget_bytes": 0,
+        "layout": "row_major",
+        "row_padding_elems": 1
+      },
+      "predicted_ns": 14147088.446866028,
+      "measured_ns": 21923104.0,
+      "sram_bytes": 262144,
+      "bytes_dma": 71303168.0,
+      "confidence": "measured",
+      "operand": "a",
+      "spec_name": "cnm_v1",
+      "exec_backend": "sim"
+    },
+    {
+      "op": "gemm",
+      "shapes": {
+        "M": 1024,
+        "N": 1024,
+        "K": 1024
+      },
+      "dtype": "float32",
+      "placement": "near_memory_bank",
+      "layout": "row_major",
+      "best_config": {
+        "block_m": 128,
+        "block_n": 128,
+        "block_k": 64,
+        "group_m": 8,
+        "num_warps": 4,
+        "num_stages": 2,
+        "grid_mapping": "swizzle_grouped",
+        "load_style": "dma_double_buffered",
+        "buffer_budget_bytes": 0,
+        "layout": "row_major",
+        "row_padding_elems": 1
+      },
+      "predicted_ns": 7522491.477428921,
+      "measured_ns": 24013333.5,
+      "sram_bytes": 262144,
+      "bytes_dma": 71303168.0,
+      "confidence": "measured",
+      "operand": "a",
+      "spec_name": "cnm_v1",
+      "exec_backend": "sim"
+    },
+    {
+      "op": "gemm",
+      "shapes": {
+        "M": 1024,
+        "N": 1024,
+        "K": 1024
+      },
+      "dtype": "float32",
+      "placement": "on_chip_sram",
+      "layout": "row_major",
+      "best_config": {
+        "block_m": 128,
+        "block_n": 128,
+        "block_k": 64,
+        "group_m": 8,
+        "num_warps": 4,
+        "num_stages": 2,
+        "grid_mapping": "swizzle_grouped",
+        "load_style": "dma_bulk",
+        "buffer_budget_bytes": 0,
+        "layout": "row_major",
+        "row_padding_elems": 1
+      },
+      "predicted_ns": 845761.6592102905,
+      "measured_ns": 27130479.0,
+      "sram_bytes": 163840,
+      "bytes_dma": 4194304.0,
+      "confidence": "measured",
+      "operand": "a",
+      "spec_name": "cnm_v1",
+      "exec_backend": "sim"
+    },
+    {
+      "op": "gemm",
+      "shapes": {
+        "M": 1024,
+        "N": 1024,
+        "K": 1024
+      },
+      "dtype": "float32",
+      "placement": "on_chip_sram",
+      "layout": "col_major",
+      "best_config": {
+        "block_m": 128,
+        "block_n": 128,
+        "block_k": 64,
+        "group_m": 8,
+        "num_warps": 4,
+        "num_stages": 2,
+        "grid_mapping": "swizzle_grouped",
+        "load_style": "dma_bulk",
+        "buffer_budget_bytes": 0,
+        "layout": "row_major",
+        "row_padding_elems": 1
+      },
+      "predicted_ns": 845761.6592102905,
+      "measured_ns": 23327729.0,
+      "sram_bytes": 163840,
+      "bytes_dma": 4194304.0,
+      "confidence": "measured",
+      "operand": "a",
+      "spec_name": "cnm_v1",
+      "exec_backend": "sim"
+    },
+    {
+      "op": "gemm",
+      "shapes": {
+        "M": 1,
+        "N": 1024,
+        "K": 1024
+      },
+      "dtype": "float32",
+      "placement": "hbm",
+      "layout": "row_major",
+      "best_config": {
+        "block_m": 32,
+        "block_n": 128,
+        "block_k": 128,
+        "group_m": 8,
+        "num_warps": 8,
+        "num_stages": 2,
+        "grid_mapping": "swizzle_grouped",
+        "load_style": "dma_double_buffered",
+        "buffer_budget_bytes": 0,
+        "layout": "row_major",
+        "row_padding_elems": 1
+      },
+      "predicted_ns": 1525069.9306414837,
+      "measured_ns": 443500.0,
+      "sram_bytes": 196608,
+      "bytes_dma": 5373952.0,
+      "confidence": "measured",
+      "operand": "a",
+      "spec_name": "cnm_v1",
+      "exec_backend": "sim"
+    },
+    {
+      "op": "gemm",
+      "shapes": {
+        "M": 1,
+        "N": 1024,
+        "K": 1024
+      },
+      "dtype": "float32",
+      "placement": "hbm",
+      "layout": "col_major",
+      "best_config": {
+        "block_m": 32,
+        "block_n": 128,
+        "block_k": 128,
+        "group_m": 8,
+        "num_warps": 8,
+        "num_stages": 2,
+        "grid_mapping": "swizzle_grouped",
+        "load_style": "dma_double_buffered",
+        "buffer_budget_bytes": 0,
+        "layout": "row_major",
+        "row_padding_elems": 1
+      },
+      "predicted_ns": 1525069.9306414837,
+      "measured_ns": 397479.0,
+      "sram_bytes": 196608,
+      "bytes_dma": 5373952.0,
+      "confidence": "measured",
+      "operand": "a",
+      "spec_name": "cnm_v1",
+      "exec_backend": "sim"
+    },
+    {
+      "op": "gemm",
+      "shapes": {
+        "M": 1,
+        "N": 1024,
+        "K": 1024
+      },
+      "dtype": "float32",
+      "placement": "near_memory_bank",
+      "layout": "row_major",
+      "best_config": {
+        "block_m": 32,
+        "block_n": 128,
+        "block_k": 128,
+        "group_m": 8,
+        "num_warps": 8,
+        "num_stages": 2,
+        "grid_mapping": "swizzle_grouped",
+        "load_style": "dma_double_buffered",
+        "buffer_budget_bytes": 0,
+        "layout": "row_major",
+        "row_padding_elems": 1
+      },
+      "predicted_ns": 786137.764346167,
+      "measured_ns": 380604.0,
+      "sram_bytes": 196608,
+      "bytes_dma": 5373952.0,
+      "confidence": "measured",
+      "operand": "a",
+      "spec_name": "cnm_v1",
+      "exec_backend": "sim"
+    },
+    {
+      "op": "gemm",
+      "shapes": {
+        "M": 1,
+        "N": 1024,
+        "K": 1024
+      },
+      "dtype": "float32",
+      "placement": "on_chip_sram",
+      "layout": "row_major",
+      "best_config": {
+        "block_m": 16,
+        "block_n": 32,
+        "block_k": 128,
+        "group_m": 8,
+        "num_warps": 4,
+        "num_stages": 2,
+        "grid_mapping": "swizzle_grouped",
+        "load_style": "dma_bulk",
+        "buffer_budget_bytes": 0,
+        "layout": "row_major",
+        "row_padding_elems": 1
+      },
+      "predicted_ns": 22824.829016437943,
+      "measured_ns": 1243271.5,
+      "sram_bytes": 34816,
+      "bytes_dma": 65536.0,
+      "confidence": "measured",
+      "operand": "a",
+      "spec_name": "cnm_v1",
+      "exec_backend": "sim"
+    },
+    {
+      "op": "gemm",
+      "shapes": {
+        "M": 1,
+        "N": 1024,
+        "K": 1024
+      },
+      "dtype": "float32",
+      "placement": "on_chip_sram",
+      "layout": "col_major",
+      "best_config": {
+        "block_m": 16,
+        "block_n": 32,
+        "block_k": 128,
+        "group_m": 8,
+        "num_warps": 4,
+        "num_stages": 2,
+        "grid_mapping": "swizzle_grouped",
+        "load_style": "dma_bulk",
+        "buffer_budget_bytes": 0,
+        "layout": "row_major",
+        "row_padding_elems": 1
+      },
+      "predicted_ns": 22824.829016437943,
+      "measured_ns": 1260500.0,
+      "sram_bytes": 34816,
+      "bytes_dma": 65536.0,
+      "confidence": "measured",
+      "operand": "a",
+      "spec_name": "cnm_v1",
+      "exec_backend": "sim"
+    },
+    {
+      "op": "attention",
+      "shapes": {
+        "B": 1,
+        "H": 8,
+        "S": 512,
+        "D": 64
+      },
+      "dtype": "float32",
+      "placement": "hbm",
+      "layout": "row_major",
+      "best_config": {
+        "block_m": 128,
+        "block_n": 128,
+        "block_k": 32,
+        "group_m": 8,
+        "num_warps": 8,
+        "num_stages": 2,
+        "grid_mapping": "swizzle_grouped",
+        "load_style": "dma_double_buffered",
+        "buffer_budget_bytes": 0,
+        "layout": "row_major",
+        "row_padding_elems": 1
+      },
+      "predicted_ns": 2519325.5179136298,
+      "measured_ns": 9186750.0,
+      "sram_bytes": 262144,
+      "bytes_dma": 10485760.0,
+      "confidence": "measured",
+      "operand": "q",
+      "spec_name": "cnm_v1",
+      "exec_backend": "sim"
+    },
+    {
+      "op": "attention",
+      "shapes": {
+        "B": 1,
+        "H": 8,
+        "S": 512,
+        "D": 64
+      },
+      "dtype": "float32",
+      "placement": "hbm",
+      "layout": "col_major",
+      "best_config": {
+        "block_m": 128,
+        "block_n": 128,
+        "block_k": 32,
+        "group_m": 8,
+        "num_warps": 4,
+        "num_stages": 2,
+        "grid_mapping": "swizzle_grouped",
+        "load_style": "dma_double_buffered",
+        "buffer_budget_bytes": 0,
+        "layout": "row_major",
+        "row_padding_elems": 1
+      },
+      "predicted_ns": 2557454.9786446462,
+      "measured_ns": 13800208.0,
+      "sram_bytes": 262144,
+      "bytes_dma": 10485760.0,
+      "confidence": "measured",
+      "operand": "q",
+      "spec_name": "cnm_v1",
+      "exec_backend": "sim"
+    },
+    {
+      "op": "attention",
+      "shapes": {
+        "B": 1,
+        "H": 8,
+        "S": 512,
+        "D": 64
+      },
+      "dtype": "float32",
+      "placement": "near_memory_bank",
+      "layout": "row_major",
+      "best_config": {
+        "block_m": 128,
+        "block_n": 128,
+        "block_k": 32,
+        "group_m": 8,
+        "num_warps": 8,
+        "num_stages": 2,
+        "grid_mapping": "swizzle_grouped",
+        "load_style": "dma_double_buffered",
+        "buffer_budget_bytes": 0,
+        "layout": "row_major",
+        "row_padding_elems": 1
+      },
+      "predicted_ns": 1391974.7805153509,
+      "measured_ns": 9947958.0,
+      "sram_bytes": 262144,
+      "bytes_dma": 10485760.0,
+      "confidence": "measured",
+      "operand": "q",
+      "spec_name": "cnm_v1",
+      "exec_backend": "sim"
+    },
+    {
+      "op": "attention",
+      "shapes": {
+        "B": 1,
+        "H": 8,
+        "S": 512,
+        "D": 64
+      },
+      "dtype": "float32",
+      "placement": "on_chip_sram",
+      "layout": "row_major",
+      "best_config": {
+        "block_m": 128,
+        "block_n": 128,
+        "block_k": 32,
+        "group_m": 8,
+        "num_warps": 8,
+        "num_stages": 2,
+        "grid_mapping": "swizzle_grouped",
+        "load_style": "dma_bulk",
+        "buffer_budget_bytes": 0,
+        "layout": "row_major",
+        "row_padding_elems": 1
+      },
+      "predicted_ns": 246153.5108725134,
+      "measured_ns": 9361042.0,
+      "sram_bytes": 147456,
+      "bytes_dma": 1048576.0,
+      "confidence": "measured",
+      "operand": "q",
+      "spec_name": "cnm_v1",
+      "exec_backend": "sim"
+    },
+    {
+      "op": "attention",
+      "shapes": {
+        "B": 1,
+        "H": 8,
+        "S": 512,
+        "D": 64
+      },
+      "dtype": "float32",
+      "placement": "on_chip_sram",
+      "layout": "col_major",
+      "best_config": {
+        "block_m": 128,
+        "block_n": 128,
+        "block_k": 32,
+        "group_m": 8,
+        "num_warps": 4,
+        "num_stages": 2,
+        "grid_mapping": "swizzle_grouped",
+        "load_style": "dma_bulk",
+        "buffer_budget_bytes": 0,
+        "layout": "row_major",
+        "row_padding_elems": 1
+      },
+      "predicted_ns": 246153.5108725134,
+      "measured_ns": 9304937.5,
+      "sram_bytes": 147456,
+      "bytes_dma": 1048576.0,
+      "confidence": "measured",
+      "operand": "q",
+      "spec_name": "cnm_v1",
+      "exec_backend": "sim"
+    }
+  ],
+  "matrix": {
+    "gemm_1024x1024x1024": {
+      "hbm/row_major": {
+        "measured_ns": 20323979.0,
+        "predicted_ns": 14070829.525403995,
+        "config": {
+          "block_m": 128,
+          "block_n": 128,
+          "block_k": 64,
+          "group_m": 8,
+          "num_warps": 8,
+          "num_stages": 2,
+          "grid_mapping": "swizzle_grouped",
+          "load_style": "dma_double_buffered",
+          "buffer_budget_bytes": 0,
+          "layout": "row_major",
+          "row_padding_elems": 1
+        }
+      },
+      "hbm/col_major": {
+        "measured_ns": 21923104.0,
+        "predicted_ns": 14147088.446866028,
+        "config": {
+          "block_m": 128,
+          "block_n": 128,
+          "block_k": 64,
+          "group_m": 8,
+          "num_warps": 4,
+          "num_stages": 2,
+          "grid_mapping": "swizzle_grouped",
+          "load_style": "dma_double_buffered",
+          "buffer_budget_bytes": 0,
+          "layout": "row_major",
+          "row_padding_elems": 1
+        }
+      },
+      "near_memory_bank/row_major": {
+        "measured_ns": 24013333.5,
+        "predicted_ns": 7522491.477428921,
+        "config": {
+          "block_m": 128,
+          "block_n": 128,
+          "block_k": 64,
+          "group_m": 8,
+          "num_warps": 4,
+          "num_stages": 2,
+          "grid_mapping": "swizzle_grouped",
+          "load_style": "dma_double_buffered",
+          "buffer_budget_bytes": 0,
+          "layout": "row_major",
+          "row_padding_elems": 1
+        }
+      },
+      "on_chip_sram/row_major": {
+        "measured_ns": 27130479.0,
+        "predicted_ns": 845761.6592102905,
+        "config": {
+          "block_m": 128,
+          "block_n": 128,
+          "block_k": 64,
+          "group_m": 8,
+          "num_warps": 4,
+          "num_stages": 2,
+          "grid_mapping": "swizzle_grouped",
+          "load_style": "dma_bulk",
+          "buffer_budget_bytes": 0,
+          "layout": "row_major",
+          "row_padding_elems": 1
+        }
+      },
+      "on_chip_sram/col_major": {
+        "measured_ns": 23327729.0,
+        "predicted_ns": 845761.6592102905,
+        "config": {
+          "block_m": 128,
+          "block_n": 128,
+          "block_k": 64,
+          "group_m": 8,
+          "num_warps": 4,
+          "num_stages": 2,
+          "grid_mapping": "swizzle_grouped",
+          "load_style": "dma_bulk",
+          "buffer_budget_bytes": 0,
+          "layout": "row_major",
+          "row_padding_elems": 1
+        }
+      }
+    },
+    "gemm_1x1024x1024": {
+      "hbm/row_major": {
+        "measured_ns": 443500.0,
+        "predicted_ns": 1525069.9306414837,
+        "config": {
+          "block_m": 32,
+          "block_n": 128,
+          "block_k": 128,
+          "group_m": 8,
+          "num_warps": 8,
+          "num_stages": 2,
+          "grid_mapping": "swizzle_grouped",
+          "load_style": "dma_double_buffered",
+          "buffer_budget_bytes": 0,
+          "layout": "row_major",
+          "row_padding_elems": 1
+        }
+      },
+      "hbm/col_major": {
+        "measured_ns": 397479.0,
+        "predicted_ns": 1525069.9306414837,
+        "config": {
+          "block_m": 32,
+          "block_n": 128,
+          "block_k": 128,
+          "group_m": 8,
+          "num_warps": 8,
+          "num_stages": 2,
+          "grid_mapping": "swizzle_grouped",
+          "load_style": "dma_double_buffered",
+          "buffer_budget_bytes": 0,
+          "layout": "row_major",
+          "row_padding_elems": 1
+        }
+      },
+      "near_memory_bank/row_major": {
+        "measured_ns": 380604.0,
+        "predicted_ns": 786137.764346167,
+        "config": {
+          "block_m": 32,
+          "block_n": 128,
+          "block_k": 128,
+          "group_m": 8,
+          "num_warps": 8,
+          "num_stages": 2,
+          "grid_mapping": "swizzle_grouped",
+          "load_style": "dma_double_buffered",
+          "buffer_budget_bytes": 0,
+          "layout": "row_major",
+          "row_padding_elems": 1
+        }
+      },
+      "on_chip_sram/row_major": {
+        "measured_ns": 1243271.5,
+        "predicted_ns": 22824.829016437943,
+        "config": {
+          "block_m": 16,
+          "block_n": 32,
+          "block_k": 128,
+          "group_m": 8,
+          "num_warps": 4,
+          "num_stages": 2,
+          "grid_mapping": "swizzle_grouped",
+          "load_style": "dma_bulk",
+          "buffer_budget_bytes": 0,
+          "layout": "row_major",
+          "row_padding_elems": 1
+        }
+      },
+      "on_chip_sram/col_major": {
+        "measured_ns": 1260500.0,
+        "predicted_ns": 22824.829016437943,
+        "config": {
+          "block_m": 16,
+          "block_n": 32,
+          "block_k": 128,
+          "group_m": 8,
+          "num_warps": 4,
+          "num_stages": 2,
+          "grid_mapping": "swizzle_grouped",
+          "load_style": "dma_bulk",
+          "buffer_budget_bytes": 0,
+          "layout": "row_major",
+          "row_padding_elems": 1
+        }
+      }
+    },
+    "attention_B1H8S512D64": {
+      "hbm/row_major": {
+        "measured_ns": 9186750.0,
+        "predicted_ns": 2519325.5179136298,
+        "config": {
+          "block_m": 128,
+          "block_n": 128,
+          "block_k": 32,
+          "group_m": 8,
+          "num_warps": 8,
+          "num_stages": 2,
+          "grid_mapping": "swizzle_grouped",
+          "load_style": "dma_double_buffered",
+          "buffer_budget_bytes": 0,
+          "layout": "row_major",
+          "row_padding_elems": 1
+        }
+      },
+      "hbm/col_major": {
+        "measured_ns": 13800208.0,
+        "predicted_ns": 2557454.9786446462,
+        "config": {
+          "block_m": 128,
+          "block_n": 128,
+          "block_k": 32,
+          "group_m": 8,
+          "num_warps": 4,
+          "num_stages": 2,
+          "grid_mapping": "swizzle_grouped",
+          "load_style": "dma_double_buffered",
+          "buffer_budget_bytes": 0,
+          "layout": "row_major",
+          "row_padding_elems": 1
+        }
+      },
+      "near_memory_bank/row_major": {
+        "measured_ns": 9947958.0,
+        "predicted_ns": 1391974.7805153509,
+        "config": {
+          "block_m": 128,
+          "block_n": 128,
+          "block_k": 32,
+          "group_m": 8,
+          "num_warps": 8,
+          "num_stages": 2,
+          "grid_mapping": "swizzle_grouped",
+          "load_style": "dma_double_buffered",
+          "buffer_budget_bytes": 0,
+          "layout": "row_major",
+          "row_padding_elems": 1
+        }
+      },
+      "on_chip_sram/row_major": {
+        "measured_ns": 9361042.0,
+        "predicted_ns": 246153.5108725134,
+        "config": {
+          "block_m": 128,
+          "block_n": 128,
+          "block_k": 32,
+          "group_m": 8,
+          "num_warps": 8,
+          "num_stages": 2,
+          "grid_mapping": "swizzle_grouped",
+          "load_style": "dma_bulk",
+          "buffer_budget_bytes": 0,
+          "layout": "row_major",
+          "row_padding_elems": 1
+        }
+      },
+      "on_chip_sram/col_major": {
+        "measured_ns": 9304937.5,
+        "predicted_ns": 246153.5108725134,
+        "config": {
+          "block_m": 128,
+          "block_n": 128,
+          "block_k": 32,
+          "group_m": 8,
+          "num_warps": 4,
+          "num_stages": 2,
+          "grid_mapping": "swizzle_grouped",
+          "load_style": "dma_bulk",
+          "buffer_budget_bytes": 0,
+          "layout": "row_major",
+          "row_padding_elems": 1
+        }
+      }
+    }
+  },
+  "best_by_op": {
+    "gemm_1024x1024x1024": {
+      "placement": "hbm/row_major",
+      "measured_ns": 20323979.0,
+      "config": {
+        "block_m": 128,
+        "block_n": 128,
+        "block_k": 64,
+        "group_m": 8,
+        "num_warps": 8,
+        "num_stages": 2,
+        "grid_mapping": "swizzle_grouped",
+        "load_style": "dma_double_buffered",
+        "buffer_budget_bytes": 0,
+        "layout": "row_major",
+        "row_padding_elems": 1
+      }
+    },
+    "gemm_1x1024x1024": {
+      "placement": "near_memory_bank/row_major",
+      "measured_ns": 380604.0,
+      "config": {
+        "block_m": 32,
+        "block_n": 128,
+        "block_k": 128,
+        "group_m": 8,
+        "num_warps": 8,
+        "num_stages": 2,
+        "grid_mapping": "swizzle_grouped",
+        "load_style": "dma_double_buffered",
+        "buffer_budget_bytes": 0,
+        "layout": "row_major",
+        "row_padding_elems": 1
+      }
+    },
+    "attention_B1H8S512D64": {
+      "placement": "hbm/row_major",
+      "measured_ns": 9186750.0,
+      "config": {
+        "block_m": 128,
+        "block_n": 128,
+        "block_k": 32,
+        "group_m": 8,
+        "num_warps": 8,
+        "num_stages": 2,
+        "grid_mapping": "swizzle_grouped",
+        "load_style": "dma_double_buffered",
+        "buffer_budget_bytes": 0,
+        "layout": "row_major",
+        "row_padding_elems": 1
+      }
+    }
+  },
+  "best_by_predicted": {
+    "gemm_1024x1024x1024": {
+      "placement": "on_chip_sram/row_major",
+      "predicted_ns": 845761.6592102905,
+      "config": {
+        "block_m": 128,
+        "block_n": 128,
+        "block_k": 64,
+        "group_m": 8,
+        "num_warps": 4,
+        "num_stages": 2,
+        "grid_mapping": "swizzle_grouped",
+        "load_style": "dma_bulk",
+        "buffer_budget_bytes": 0,
+        "layout": "row_major",
+        "row_padding_elems": 1
+      }
+    },
+    "gemm_1x1024x1024": {
+      "placement": "on_chip_sram/row_major",
+      "predicted_ns": 22824.829016437943,
+      "config": {
+        "block_m": 16,
+        "block_n": 32,
+        "block_k": 128,
+        "group_m": 8,
+        "num_warps": 4,
+        "num_stages": 2,
+        "grid_mapping": "swizzle_grouped",
+        "load_style": "dma_bulk",
+        "buffer_budget_bytes": 0,
+        "layout": "row_major",
+        "row_padding_elems": 1
+      }
+    },
+    "attention_B1H8S512D64": {
+      "placement": "on_chip_sram/row_major",
+      "predicted_ns": 246153.5108725134,
+      "config": {
+        "block_m": 128,
+        "block_n": 128,
+        "block_k": 32,
+        "group_m": 8,
+        "num_warps": 8,
+        "num_stages": 2,
+        "grid_mapping": "swizzle_grouped",
+        "load_style": "dma_bulk",
+        "buffer_budget_bytes": 0,
+        "layout": "row_major",
+        "row_padding_elems": 1
+      }
+    }
+  },
+  "placement_measurement_note": "On the sim/CPU path the reference kernel does not depend on placement; measured differences between placements are noise. Predicted costs carry the placement effect."
+}

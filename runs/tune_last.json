@@ -1,0 +1,105 @@
+{
+  "op": "gemm",
+  "problem": {
+    "K": 64,
+    "M": 64,
+    "N": 64,
+    "batch": 1,
+    "dtype": "float32",
+    "elem_bytes": 4,
+    "op": "gemm"
+  },
+  "best_config": {
+    "block_m": 64,
+    "block_n": 64,
+    "block_k": 64,
+    "group_m": 8,
+    "num_warps": 8,
+    "num_stages": 2,
+    "grid_mapping": "swizzle_grouped",
+    "load_style": "dma_double_buffered",
+    "buffer_budget_bytes": 0,
+    "layout": "row_major",
+    "row_padding_elems": 1
+  },
+  "predicted_ns": 55907.847348963245,
+  "measured_ns": 19834.0,
+  "baseline_ns": 2875.0,
+  "baseline_name": "torch.mm eager",
+  "speedup_vs_baseline": 0.1449531108198044,
+  "simulated_speedup_vs_baseline": 2.1530155066247665,
+  "candidates": 3456,
+  "legal": 1080,
+  "benchmarked": 1,
+  "prune_report": {
+    "total": 3456,
+    "legal": 1080,
+    "eliminated": 2376,
+    "eliminated_fraction": 0.6875,
+    "rejected_by_rule": {
+      "bank_conflict_free": 0,
+      "divisibility": 1608,
+      "dma_burst_legal": 0,
+      "fits_scratchpad": 768,
+      "grid_bound": 0,
+      "warp_occupancy": 0
+    },
+    "per_rule_failures": {
+      "bank_conflict_free": 0,
+      "divisibility": 2376,
+      "dma_burst_legal": 0,
+      "fits_scratchpad": 768,
+      "grid_bound": 0,
+      "warp_occupancy": 600
+    },
+    "examples": {
+      "divisibility": "16x32x128 g1 w4 s2 row_major/dma_bulk: block_k=128 exceeds the reduction extent 64",
+      "fits_scratchpad": "128x128x128 g1 w4 s2 row_major/dma_double_buffered: working set 393216 B > scratchpad 262144 B"
+    }
+  },
+  "table": [
+    {
+      "config": {
+        "block_k": 64,
+        "block_m": 64,
+        "block_n": 64,
+        "buffer_budget_bytes": 0,
+        "grid_mapping": "swizzle_grouped",
+        "group_m": 8,
+        "layout": "row_major",
+        "load_style": "dma_double_buffered",
+        "num_stages": 2,
+        "num_warps": 8,
+        "row_padding_elems": 1
+      },
+      "measured_gbps": 0.0,
+      "measured_gflops": 26.434,
+      "measured_ns": 19834.0,
+      "measured_p10_ns": 17625.0,
+      "measured_p90_ns": 19834.0,
+      "predicted_ns": 55907.847,
+      "predicted_raw_spec_ns": 1056493.151,
+      "rank_predicted": 0,
+      "roofline_bound": "bandwidth",
+      "sram_bytes": 98304
+    }
+  ],
+  "tuning_time_s": 2.1666986867785454e-05,
+  "exec_backend": "cpp",
+  "cache_hit": true,
+  "extra": {
+    "baseline_measured_ns": 2875.0,
+    "cache_status": "hit",
+    "eliminated_fraction": 0.6875,
+    "layout": "row_major",
+    "pruned": 2376,
+    "simulated_baseline_ns": 120370.4622843282,
+    "space_size": 3456,
+    "spec_name": "cnm_v1",
+    "top1_hit": true,
+    "tuning_time_s_measured": 0.2526333339919802,
+    "cache_lookup_s": 2.1666986867785454e-05,
+    "saved_tuning_s": 0.2526116670051124,
+    "stored_tuning_s": 0.2526333339919802
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "installed": true,
+  "version_guard": "ok",
+  "prune_events": 0,
+  "choices_seen": 1,
+  "choices_kept": 1,
+  "choices_skipped": 0,
+  "unparsed_choice_lists": 0,
+  "problems_seen": [],
+  "install_count": 1,
+  "uninstall_count": 0,
+  "warnings": [],
+  "total_inductor_tuning_s": 0.000321
+}

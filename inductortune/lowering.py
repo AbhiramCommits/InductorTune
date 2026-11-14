@@ -152,11 +152,16 @@ class GemmTemplate(Template):
         m, n, k = problem["M"], problem["N"], problem["K"]
         batch = problem.get("batch", 1)
         dtype = getattr(torch, problem["dtype"].replace("torch.", ""))
-        a = torch.randn((batch, m, k), device=device, dtype=dtype) if batch > 1 else torch.randn(
-            (m, k), device=device, dtype=dtype
+        gen = torch.Generator(device=device).manual_seed(0)
+        a = (
+            torch.randn((batch, m, k), device=device, dtype=dtype, generator=gen)
+            if batch > 1
+            else torch.randn((m, k), device=device, dtype=dtype, generator=gen)
         )
-        b = torch.randn((batch, k, n), device=device, dtype=dtype) if batch > 1 else torch.randn(
-            (k, n), device=device, dtype=dtype
+        b = (
+            torch.randn((batch, k, n), device=device, dtype=dtype, generator=gen)
+            if batch > 1
+            else torch.randn((k, n), device=device, dtype=dtype, generator=gen)
         )
         return a, b
 
@@ -208,9 +213,10 @@ class AttentionTemplate(Template):
     def make_inputs(self, problem: dict[str, Any], device: torch.device) -> tuple[torch.Tensor, ...]:
         b, h, s, d = problem["B"], problem["H"], problem["S"], problem["D"]
         dtype = getattr(torch, problem["dtype"].replace("torch.", ""))
-        q = torch.randn((b, h, s, d), device=device, dtype=dtype)
-        k = torch.randn((b, h, s, d), device=device, dtype=dtype)
-        v = torch.randn((b, h, s, d), device=device, dtype=dtype)
+        gen = torch.Generator(device=device).manual_seed(0)
+        q = torch.randn((b, h, s, d), device=device, dtype=dtype, generator=gen)
+        k = torch.randn((b, h, s, d), device=device, dtype=dtype, generator=gen)
+        v = torch.randn((b, h, s, d), device=device, dtype=dtype, generator=gen)
         return q, k, v
 
 
@@ -267,7 +273,8 @@ class ElementwiseTemplate(Template):
     def make_inputs(self, problem: dict[str, Any], device: torch.device) -> tuple[torch.Tensor, ...]:
         dtype = getattr(torch, problem["dtype"].replace("torch.", ""))
         shapes = [tuple(s) for s in problem.get("input_shapes") or [problem["shape"]]]
-        return tuple(torch.randn(s, device=device, dtype=dtype) for s in shapes)
+        gen = torch.Generator(device=device).manual_seed(0)
+        return tuple(torch.randn(s, device=device, dtype=dtype, generator=gen) for s in shapes)
 
     def run_reference(
         self, config: KernelConfig, problem: dict[str, Any], tensors: Sequence[torch.Tensor]

@@ -1,0 +1,231 @@
+{
+  "exec_backend": "sim",
+  "host": "[InductorTune] exec_backend=sim | torch 2.15.0 | cuda unavailable | triton unavailable | device=cpu | dtype=float32 | Darwin arm64",
+  "platform": "Darwin arm64",
+  "capabilities": {
+    "exec_backend": "sim",
+    "torch_version": "2.15.0",
+    "cuda_available": false,
+    "cuda_version": null,
+    "triton_available": false,
+    "triton_version": null,
+    "device": "cpu",
+    "default_dtype": "float32",
+    "cpu_threads": 4,
+    "platform": "Darwin arm64",
+    "python_version": "3.11.14"
+  },
+  "cuda_note": "not measured on this host (no CUDA)",
+  "triton_note": "Triton unavailable on this host; CPU tiled reference kernels were measured",
+  "model": {
+    "name": "TinyGPT",
+    "n_layer": 4,
+    "n_head": 8,
+    "d_model": 256,
+    "vocab": 2048,
+    "max_pos": 256,
+    "parameters": 3749376
+  },
+  "protocol": {
+    "prompt_tokens": 128,
+    "decode_tokens": 128,
+    "static_kv_cache": true,
+    "smoke": false,
+    "theta_loaded": {
+      "fit_samples": 27,
+      "holdout_samples": 9,
+      "method": "least_squares(log-ratio residuals, trf)",
+      "sim_backend": "cpp"
+    }
+  },
+  "runs": [
+    {
+      "name": "eager",
+      "backend": "eager",
+      "prompt_tokens": 128,
+      "decode_tokens": 128,
+      "prefill_ms": 12.813375011319295,
+      "decode_total_ms": 304.2837104294449,
+      "per_token_ms_median": 2.0212499948684126,
+      "per_token_ms_p10": 1.3260840205475688,
+      "per_token_ms_p90": 4.134499991778284,
+      "tokens_per_s": 420.6600472281269,
+      "compile_s": 0.0,
+      "tuning_s": 0,
+      "cache_hits": 0,
+      "cache_misses": 0,
+      "decode_repeats_tps": [
+        463.557,
+        226.882,
+        420.66
+      ],
+      "cold_warm": ""
+    },
+    {
+      "name": "inductor_default",
+      "backend": "inductor",
+      "prompt_tokens": 128,
+      "decode_tokens": 128,
+      "prefill_ms": 25.175166985718533,
+      "decode_total_ms": 549.5455019990914,
+      "per_token_ms_median": 2.395499497652054,
+      "per_token_ms_p10": 1.5103750047273934,
+      "per_token_ms_p90": 6.134416005806997,
+      "tokens_per_s": 232.91974829085515,
+      "compile_s": 6.512622415990336,
+      "tuning_s": 0,
+      "cache_hits": 0,
+      "cache_misses": 0,
+      "decode_repeats_tps": [
+        410.647,
+        232.92,
+        143.76
+      ],
+      "cold_warm": ""
+    },
+    {
+      "name": "inductortune_cold",
+      "backend": "inductortune",
+      "prompt_tokens": 128,
+      "decode_tokens": 128,
+      "prefill_ms": 89.94400000665337,
+      "decode_total_ms": 1301.5139630588237,
+      "per_token_ms_median": 8.635791993583553,
+      "per_token_ms_p10": 5.936666013440117,
+      "per_token_ms_p90": 13.760499976342544,
+      "tokens_per_s": 98.34700482134963,
+      "compile_s": 8.610069500020472,
+      "tuning_s": 6.4026382048323285,
+      "cache_hits": 36,
+      "cache_misses": 16,
+      "decode_repeats_tps": [
+        98.347,
+        93.07,
+        116.728
+      ],
+      "cold_warm": ""
+    },
+    {
+      "name": "inductortune_warm",
+      "backend": "inductortune",
+      "prompt_tokens": 128,
+      "decode_tokens": 128,
+      "prefill_ms": 131.05041699600406,
+      "decode_total_ms": 1356.357246171683,
+      "per_token_ms_median": 8.440521007287316,
+      "per_token_ms_p10": 5.455999984405935,
+      "per_token_ms_p90": 13.02050001686439,
+      "tokens_per_s": 94.37041779463328,
+      "compile_s": 2.5109382499940693,
+      "tuning_s": 0.0009693778702057898,
+      "cache_hits": 52,
+      "cache_misses": 0,
+      "decode_repeats_tps": [
+        94.37,
+        93.964,
+        145.18
+      ],
+      "cold_warm": ""
+    }
+  ],
+  "inductor_hooks": {
+    "without_hooks": {
+      "compile_s": 0.3237411660084035,
+      "stats": {
+        "installed": false,
+        "version_guard": "ok",
+        "prune_events": 0,
+        "choices_seen": 0,
+        "choices_kept": 0,
+        "choices_skipped": 0,
+        "unparsed_choice_lists": 0,
+        "problems_seen": [],
+        "install_count": 0,
+        "uninstall_count": 0,
+        "warnings": [],
+        "total_inductor_tuning_s": 0.0
+      }
+    },
+    "with_hooks": {
+      "compile_s": 0.04893900000024587,
+      "stats": {
+        "installed": true,
+        "version_guard": "ok",
+        "prune_events": 0,
+        "choices_seen": 1,
+        "choices_kept": 1,
+        "choices_skipped": 0,
+        "unparsed_choice_lists": 0,
+        "problems_seen": [],
+        "install_count": 1,
+        "uninstall_count": 0,
+        "warnings": [],
+        "total_inductor_tuning_s": 0.000321
+      }
+    },
+    "comparison": {
+      "choices_seen_with_hooks": 1,
+      "choices_skipped_by_pruning": 0,
+      "compile_time_reduction_pct": 84.88329408223126,
+      "compile_time_baseline_s": 0.3237411660084035,
+      "compile_time_with_hooks_s": 0.04893900000024587,
+      "effect_attributable_to_pruning": false,
+      "note": "Inductor exposes 1 extern-kernel choice for GEMM on this CPU host; pruning therefore has nothing to remove here. On CUDA with max_autotune_gemm_backends=TRITON the same hook sees many Triton choices."
+    }
+  },
+  "pruning_speedup": {
+    "problem": {
+      "op": "gemm",
+      "M": 512,
+      "N": 512,
+      "K": 512,
+      "batch": 1,
+      "dtype": "float32",
+      "elem_bytes": 4
+    },
+    "candidates": 3456,
+    "legal": 1272,
+    "eliminated_by_legality": 2184,
+    "benchmarked_bruteforce": 1272,
+    "benchmarked_topk": 8,
+    "brute_force_wall_s": 15.367317666008603,
+    "topk_wall_s": 0.4122943749825936,
+    "measured_tuning_time_reduction_pct": 97.31707000568773,
+    "best_config": {
+      "block_m": 128,
+      "block_n": 128,
+      "block_k": 64,
+      "group_m": 8,
+      "num_warps": 4,
+      "num_stages": 2,
+      "grid_mapping": "swizzle_grouped",
+      "load_style": "dma_double_buffered",
+      "buffer_budget_bytes": 0,
+      "layout": "row_major",
+      "row_padding_elems": 1
+    },
+    "best_measured_ns": 1867229.0,
+    "best_predicted_ns": 1903074.4814175167,
+    "baseline_ns": 530687.5
+  },
+  "cache": {
+    "path": "/Users/abhiramkasireddi/.cache/inductortune/e2e_tuning.db",
+    "stats_after_runs": {
+      "path": "/Users/abhiramkasireddi/.cache/inductortune/e2e_tuning.db",
+      "entries": 16,
+      "total_tuning_seconds": 6.4019430809421465,
+      "newest_entry_unix": 1794661693.671168
+    },
+    "cold_matches": 52,
+    "warm_matches": 52,
+    "cold_hits": 36,
+    "warm_hits": 52,
+    "warm_hit_rate": 1.0
+  },
+  "speedups": {
+    "inductortune_cold_vs_eager_tps": 0.23379212138017794,
+    "inductortune_warm_vs_eager_tps": 0.22433891313537446,
+    "inductor_vs_eager_tps": 0.5537006659549513
+  },
+  "placement_file": "placement_costs.json"
+}

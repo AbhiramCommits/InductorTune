@@ -573,6 +573,7 @@ def calibrate(
     *,
     holdout_fraction: float = 0.25,
     initial: Theta | None = None,
+    baseline: Theta | None = None,
     save: bool = True,
     path: str | Path | None = None,
 ) -> CalibrationResult:
@@ -632,7 +633,8 @@ def calibrate(
         hp = _predict_all(holdout, spec, theta)
         hm = np.array([s.measured_ns for s in holdout])
         holdout_mape = _mape(hp, hm)
-    baseline_mape = _mape(_predict_all(train, spec, init), measured)
+    baseline_theta = baseline or Theta()
+    baseline_mape = _mape(_predict_all(train, spec, baseline_theta), measured)
 
     if save:
         save_theta(theta, path)
