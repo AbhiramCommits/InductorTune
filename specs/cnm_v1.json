@@ -1,0 +1,14 @@
+{
+  "name": "cnm_v1",
+  "num_cores": 16,
+  "sram_bytes_per_core": 262144,
+  "dma_bandwidth_gbps": 512,
+  "hbm_bandwidth_gbps": 1024,
+  "peak_flops_tflops": 64,
+  "dma_latency_ns": 600,
+  "launch_overhead_ns": 2500,
+  "vector_width": 64,
+  "min_dma_burst_bytes": 512,
+  "num_sram_banks": 8,
+  "max_grid_blocks": 1048576
+}

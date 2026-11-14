@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "inductortune"
+version = "0.1.0"
+description = "Placement-aware auto-tuning framework for PyTorch + Triton kernels"
+readme = "README.md"
+requires-python = ">=3.11"
+license = {text = "MIT"}
+authors = [{name = "InductorTune contributors"}]
+dependencies = ["torch>=2.2", "numpy>=1.24", "scipy>=1.10"]
+
+[project.optional-dependencies]
+dev = ["pytest>=7", "ruff>=0.4", "pybind11>=2.11", "ninja>=1.11"]
+
+[project.scripts]
+inductortune = "inductortune.cli:main"
+
+[tool.setuptools]
+include-package-data = true
+
+[tool.setuptools.packages.find]
+include = ["inductortune*"]
+
+[tool.setuptools.package-data]
+inductortune = ["../specs/*.json"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+exclude = [".venv", "build", "runs"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["E501", "B905", "UP035"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["B011"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q"
+markers = [
+    "gpu: requires CUDA and Triton",
+    "slow: exhaustive (non-smoke) run",
+]
+filterwarnings = ["ignore::DeprecationWarning"]
