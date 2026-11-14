@@ -16,7 +16,8 @@ def test_cli_env(capsys) -> None:
     assert "device=" in out
 
 
-def test_cli_tune_dry_run(capsys) -> None:
+def test_cli_tune_dry_run(capsys, tmp_path, monkeypatch) -> None:
+    monkeypatch.setattr(cli, "RUNS_DIR", tmp_path)
     assert cli.main(["tune", "--op", "gemm", "--shape", "128x128x128", "--dry-run", "--smoke", "--no-cache"]) == 0
     out = capsys.readouterr().out
     assert "pruning funnel" in out
@@ -31,6 +32,7 @@ def test_cli_tune_dry_run(capsys) -> None:
 def test_cli_tune_uses_cache(tmp_path, monkeypatch, capsys) -> None:
     db = tmp_path / "tune.db"
     monkeypatch.setenv("INDUCTORTUNE_CACHE", str(db))
+    monkeypatch.setattr(cli, "RUNS_DIR", tmp_path)
     args = ["tune", "--op", "gemm", "--shape", "64x64x64", "--topk", "1", "--smoke"]
     assert cli.main(args) == 0
     first = capsys.readouterr().out

@@ -9,6 +9,7 @@ import torch
 import torch._inductor.config as inductor_config
 
 from inductortune import SPECS
+from inductortune.env import CUDA_TRITON
 from inductortune.inductor_hooks import (
     STATS,
     PlacementAwareAutotuner,
@@ -144,7 +145,7 @@ def test_placement_aware_autotuner_decorator_on_cpu_is_passthrough() -> None:
     assert isinstance(wrapped.inductortune_ranked_configs, list)
 
 
-@pytest.mark.skipif(not torch.cuda.is_available(), reason="CUDA/Triton only")
+@pytest.mark.skipif(not CUDA_TRITON, reason="CUDA + Triton only")
 def test_gpu_placement_autotuner_produces_triton_configs() -> None:  # pragma: no cover
     problem = {
         "op": "gemm",

@@ -153,7 +153,7 @@ On this CPU host the reference kernel is placement-invariant (the placement only
 
 ## Tests and CI
 
-- local pytest: **61 passed**, 0 failed, 2 skipped in 15.120 s
+- local pytest: **61 passed**, 0 failed, 2 skipped in 15.260 s
 - ruff: clean
 - CI workflow: `.github/workflows/ci.yml` (GitHub Actions, ubuntu-latest, Python 3.11)
 - CI status: workflow committed; not executed on GitHub from this host

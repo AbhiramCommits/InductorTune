@@ -40,6 +40,8 @@ CUDA_AVAILABLE: bool = bool(torch.cuda.is_available())
 ExecBackend = Literal["cuda_triton", "sim"]
 
 EXEC_BACKEND: ExecBackend = "cuda_triton" if (CUDA_AVAILABLE and TRITON_AVAILABLE) else "sim"
+#: Convenience boolean for ``@pytest.mark.skipif(not CUDA_TRITON)`` markers.
+CUDA_TRITON: bool = EXEC_BACKEND == "cuda_triton"
 
 DEVICE: torch.device = torch.device("cuda" if CUDA_AVAILABLE else "cpu")
 DEFAULT_DTYPE: torch.dtype = torch.float32

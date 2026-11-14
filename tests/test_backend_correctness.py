@@ -6,6 +6,7 @@ import pytest
 import torch
 
 import inductortune.backend as backend
+from inductortune.env import CUDA_TRITON
 from inductortune.models import TinyGPT, TinyGPTConfig
 
 ATOL = 1e-4
@@ -99,7 +100,7 @@ def test_tinygpt_forward_matches_eager() -> None:
     assert torch.allclose(out_cache[0][0], ref_cache[0][0], atol=ATOL, rtol=RTOL)
 
 
-@pytest.mark.skipif(not torch.cuda.is_available(), reason="CUDA only")
+@pytest.mark.skipif(not CUDA_TRITON, reason="CUDA + Triton only")
 def test_gpu_gemm_matches_eager() -> None:  # pragma: no cover - GPU only
     a = torch.randn(256, 256, device="cuda")
     b = torch.randn(256, 256, device="cuda")
