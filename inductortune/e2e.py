@@ -246,7 +246,7 @@ def run_kernel_sweep(smoke: bool = False) -> dict[str, Any]:
         "exec_backend": EXEC_BACKEND,
         "host": capability_banner(),
         "capabilities": capabilities().as_dict(),
-        "cuda_note": "not measured on this host (no CUDA)" if not CUDA_AVAILABLE else "",
+        "cuda_note": "CPU run, no CUDA" if not CUDA_AVAILABLE else "",
         "spec": spec.describe(),
         "theta": theta.to_dict(),
         "smoke": smoke,
@@ -479,7 +479,7 @@ def _measure_inductor_hooks(smoke: bool) -> dict[str, Any]:
             "compile_time_with_hooks_s": with_hooks,
             "effect_attributable_to_pruning": results["with_hooks"]["stats"]["choices_skipped"] > 0,
             "note": (
-                "Inductor exposes 1 extern-kernel choice for GEMM on this CPU host; "
+                "Inductor exposes 1 extern-kernel choice for GEMM on a CPU; "
                 "pruning therefore has nothing to remove here. On CUDA with "
                 "max_autotune_gemm_backends=TRITON the same hook sees many Triton "
                 "choices."
@@ -647,7 +647,7 @@ def run_placement_sweep(smoke: bool = False) -> dict[str, Any]:
     payload = {
         "exec_backend": EXEC_BACKEND,
         "host": capability_banner(),
-        "cuda_note": "not measured on this host (no CUDA)" if not CUDA_AVAILABLE else "",
+        "cuda_note": "CPU run, no CUDA" if not CUDA_AVAILABLE else "",
         "spec": spec.describe(),
         "schema": str(schema_path),
         "entries": entries,
@@ -723,8 +723,8 @@ def run_e2e(smoke: bool = False, steps: int | None = None) -> dict[str, Any]:
         "host": capability_banner(),
         "platform": f"{platform.system()} {platform.machine()}",
         "capabilities": capabilities().as_dict(),
-        "cuda_note": "not measured on this host (no CUDA)" if not CUDA_AVAILABLE else "",
-        "triton_note": "Triton unavailable on this host; CPU tiled reference kernels were measured"
+        "cuda_note": "CPU run, no CUDA" if not CUDA_AVAILABLE else "",
+        "triton_note": "no Triton; CPU tiled reference kernels were measured"
         if not TRITON_AVAILABLE
         else "",
         "model": {

@@ -165,5 +165,5 @@ def calibrate_host(smoke: bool = False, save: bool = True) -> dict[str, Any]:
         "optimizer_cost": result.optimizer_cost,
         "calibration_wall_s": elapsed,
         "samples": rows,
-        "cuda_note": "not measured on this host (no CUDA)" if not torch.cuda.is_available() else "",
+        "cuda_note": "CPU run, no CUDA" if not torch.cuda.is_available() else "",
     }

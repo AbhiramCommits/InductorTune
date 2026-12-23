@@ -57,7 +57,7 @@ CPU_THREADS: int = max(1, min(4, torch.get_num_threads()))
 
 #: Human-readable note used in every artifact when the CUDA path is unavailable.
 CUDA_UNAVAILABLE_NOTE = (
-    "not measured on this host (no CUDA)"
+    "CPU run, no CUDA"
     if not CUDA_AVAILABLE
     else ""
 )

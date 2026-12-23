@@ -1,12 +1,10 @@
 {
-  "passed": 61,
+  "passed": 89,
   "failed": 0,
-  "skipped": 2,
-  "duration_s": 15.26,
+  "skipped": 4,
+  "duration_s": 10.58,
   "ruff": "clean",
   "pytest_exit_code": 0,
-  "summary_line": "61 passed, 2 skipped, 1 warning in 15.26s",
-  "ci_workflow": ".github/workflows/ci.yml",
-  "ci_status": "workflow committed; not executed on GitHub from this host",
-  "timestamp_unix": 1794662254.2042549
+  "summary_line": "89 passed, 4 skipped, 1 warning in 10.58s",
+  "timestamp_unix": 1798026978.027265
 }

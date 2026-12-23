@@ -9,7 +9,7 @@ downstream placement pass can consume it without importing InductorTune.
 {
   "exec_backend": "sim | cuda_triton",
   "host": "<capability banner>",
-  "cuda_note": "not measured on this host (no CUDA) | ''",
+  "cuda_note": "CPU run, no CUDA | ''",
   "spec": "cnm_v1: ...",
   "schema": "runs/placement_costs.schema.json",
   "entries": [ <entry>, ... ],
@@ -29,7 +29,7 @@ downstream placement pass can consume it without importing InductorTune.
 | `layout` | enum | `row_major`, `col_major`, `blocked` |
 | `best_config` | object | tuned `KernelConfig` (tiles, warps, stages, mapping, load style) |
 | `predicted_ns` | number | calibrated cost-model prediction |
-| `measured_ns` | number | fastest measured top-K wall-clock on this host (0 if unmeasured) |
+| `measured_ns` | number | fastest measured top-K wall-clock time (0 if unmeasured) |
 | `sram_bytes` | integer | working set after placement-induced residency |
 | `bytes_dma` | number | DMA bytes moved for the winning config |
 | `confidence` | enum | `measured` (benchmarked) or `model-only` (dry run) |

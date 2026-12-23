@@ -118,7 +118,7 @@ Metrics reported by `cli calibrate`:
 * Spearman rank correlation between predicted and measured times,
 * the simulator backend used (`cpp` or `python`) and the calibration wall time.
 
-On this CPU-only host the samples are real wall-clock measurements of the tiled
+On a CPU the samples are wall-clock measurements of the tiled
 torch reference kernels. On a CUDA host the same procedure measures the Triton
 kernels. θ therefore absorbs the difference between the paper accelerator and
 the machine actually used; the uncalibrated `raw_total_ns` preserves the

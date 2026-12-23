@@ -125,7 +125,7 @@ def cmd_env(args: argparse.Namespace) -> int:
     caps = capabilities().as_dict()
     caps["spec"] = SPECS["cnm_v1"].describe()
     caps["cuda_note"] = (
-        "not measured on this host (no CUDA)" if not torch.cuda.is_available() else "CUDA available"
+        "CPU run, no CUDA" if not torch.cuda.is_available() else "CUDA available"
     )
     print(json.dumps(caps, indent=2))
     return 0

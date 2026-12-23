@@ -1,6 +1,4 @@
 """Run the test suite and ruff, then write runs/test_summary.json.
-
-The README's "tests and CI" line is generated from this real artifact.
 """
 
 from __future__ import annotations
@@ -49,8 +47,6 @@ def main() -> int:
         "ruff": "clean" if ruff.returncode == 0 else "failed",
         "pytest_exit_code": proc.returncode,
         "summary_line": summary,
-        "ci_workflow": ".github/workflows/ci.yml",
-        "ci_status": "workflow committed; not executed on GitHub from this host",
         "timestamp_unix": time.time(),
     }
     RUNS.mkdir(parents=True, exist_ok=True)
