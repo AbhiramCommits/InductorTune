@@ -25,6 +25,7 @@ from inductortune.cache import TuningCache
 from inductortune.cost_model import load_theta
 from inductortune.env import (
     CUDA_AVAILABLE,
+    DEVICE,
     EXEC_BACKEND,
     TRITON_AVAILABLE,
     capabilities,
@@ -154,8 +155,8 @@ def run_kernel_sweep(smoke: bool = False) -> dict[str, Any]:
                 use_cache=False,
             ),
         )
-        a = torch.randn(m, k)
-        b = torch.randn(k, n)
+        a = torch.randn(m, k, device=DEVICE)
+        b = torch.randn(k, n, device=DEVICE)
         eager = _median_ns(lambda a=a, b=b: torch.mm(a, b), warmup=1, iters=max(2, iters))
         base = _compiled_baseline(lambda: (lambda x, y: torch.mm(x, y)))
         compiler = base.get("compiled")
@@ -201,9 +202,9 @@ def run_kernel_sweep(smoke: bool = False) -> dict[str, Any]:
             attn,
             options=TuneOptions(top_k=top_k, warmup=warmup, iters=iters, use_cache=False),
         )
-        q = torch.randn(b, h, s, d)
-        kk = torch.randn(b, h, s, d)
-        vv = torch.randn(b, h, s, d)
+        q = torch.randn(b, h, s, d, device=DEVICE)
+        kk = torch.randn(b, h, s, d, device=DEVICE)
+        vv = torch.randn(b, h, s, d, device=DEVICE)
         eager = _median_ns(
             lambda q=q, kk=kk, vv=vv: torch.nn.functional.scaled_dot_product_attention(q, kk, vv),
             warmup=1,
@@ -332,8 +333,8 @@ def _run_tinygpt(
     model = TinyGPT(cfg).eval()
     if state_dict is not None:
         model.load_state_dict(state_dict)
-    model = model.to(torch.float32)
-    token = torch.randint(0, cfg.vocab, (1, prompt_len))
+    model = model.to(DEVICE, torch.float32)
+    token = torch.randint(0, cfg.vocab, (1, prompt_len), device=DEVICE)
     infos: list[dict[str, Any]] = []
 
     if backend_name == "eager":
@@ -356,7 +357,7 @@ def _run_tinygpt(
             make_decode_step_tensor_pos(model), backend=backend_name, fullgraph=False
         )
         with torch.no_grad():
-            _ = decode_fn(next0, warm_cache, torch.tensor(prompt_len, dtype=torch.long))
+            _ = decode_fn(next0, warm_cache, torch.tensor(prompt_len, dtype=torch.long, device=DEVICE))
         if backend_name == "inductortune":
             infos.append(dict(backend_mod.backend_info() or {}))
         compile_s = time.perf_counter() - t0
@@ -383,7 +384,7 @@ def _run_tinygpt(
             next_token = logits[:, -1].argmax(dim=-1, keepdim=True)
             rep_times: list[float] = []
             for i in range(steps):
-                pos = torch.tensor(prompt_len + i, dtype=torch.long)
+                pos = torch.tensor(prompt_len + i, dtype=torch.long, device=DEVICE)
                 t0 = time.perf_counter()
                 logits, cache = decode_fn(next_token, cache, pos)
                 _sync()
@@ -434,8 +435,8 @@ def _measure_inductor_hooks(smoke: bool) -> dict[str, Any]:
     import torch._inductor.config as inductor_config
 
     size = 256 if smoke else 512
-    a = torch.randn(size, size)
-    b = torch.randn(size, size)
+    a = torch.randn(size, size, device=DEVICE)
+    b = torch.randn(size, size, device=DEVICE)
     prev_max = inductor_config.max_autotune
     prev_backends = inductor_config.max_autotune_gemm_backends
     prev_caches = getattr(inductor_config, "force_disable_caches", False)
@@ -523,7 +524,7 @@ def measure_pruning_speedup(smoke: bool = False) -> dict[str, Any]:
     space = gemm_space(spec, size, size, size)
     survivors, report = prune(space, spec, problem)
     template = GemmTemplate()
-    inputs = template.make_inputs(problem, torch.device("cpu"))
+    inputs = template.make_inputs(problem, DEVICE)
     top_k = 8
 
     def runner(cfg):

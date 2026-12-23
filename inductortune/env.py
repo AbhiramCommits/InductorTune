@@ -43,6 +43,11 @@ EXEC_BACKEND: ExecBackend = "cuda_triton" if (CUDA_AVAILABLE and TRITON_AVAILABL
 #: Convenience boolean for ``@pytest.mark.skipif(not CUDA_TRITON)`` markers.
 CUDA_TRITON: bool = EXEC_BACKEND == "cuda_triton"
 
+#: Cache key component: a config tuned on one GPU model says nothing about another.
+EXEC_TARGET: str = (
+    f"{EXEC_BACKEND}:{torch.cuda.get_device_name(0)}" if EXEC_BACKEND == "cuda_triton" else EXEC_BACKEND
+)
+
 DEVICE: torch.device = torch.device("cuda" if CUDA_AVAILABLE else "cpu")
 DEFAULT_DTYPE: torch.dtype = torch.float32
 DEFAULT_DTYPE_NAME: str = "float32"

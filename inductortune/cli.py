@@ -16,7 +16,7 @@ from typing import Any
 import torch
 
 from inductortune.accel_spec import SPECS
-from inductortune.env import EXEC_BACKEND, TRITON_AVAILABLE, capabilities, capability_banner
+from inductortune.env import DEVICE, EXEC_BACKEND, TRITON_AVAILABLE, capabilities, capability_banner
 from inductortune.tuner import TuneOptions, tune_problem
 
 RUNS_DIR = Path(__file__).resolve().parent.parent / "runs"
@@ -78,7 +78,12 @@ def _problem_for(op: str, shape: str, dtype: str = "float32") -> dict[str, Any]:
 
 
 def _template_for(op: str):
-    from inductortune.lowering import AttentionTemplate, ElementwiseTemplate, GemmTemplate
+    from inductortune.lowering import (
+        AttentionTemplate,
+        ElementwiseTemplate,
+        GemmTemplate,
+        chain_from_function,
+    )
 
     if op == "gemm":
         return GemmTemplate()
@@ -90,7 +95,7 @@ def _template_for(op: str):
     t = ElementwiseTemplate()
     import torch.nn.functional as F
 
-    t._chain = lambda ts: F.gelu(ts[0]) * 2.0 + 1.0
+    t._chain = chain_from_function(lambda x: F.gelu(x) * 2.0 + 1.0, torch.randn(8, device=DEVICE))
     return t
 
 
@@ -210,9 +215,9 @@ def cmd_bench(args: argparse.Namespace) -> int:
     )
     if args.op != "gemm":
         print("note: bench currently compiles TinyGPT; --op selects the reported template")
-    model = TinyGPT(cfg).eval()
+    model = TinyGPT(cfg).eval().to(DEVICE)
     cache = model.make_cache(1)
-    tokens = torch.randint(0, cfg.vocab, (1, 8))
+    tokens = torch.randint(0, cfg.vocab, (1, 8), device=DEVICE)
     compiled = torch.compile(model, backend="inductortune")
     t0 = time.perf_counter()
     with torch.no_grad():

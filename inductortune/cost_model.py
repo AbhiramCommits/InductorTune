@@ -24,6 +24,7 @@ from typing import Any, Sequence
 import numpy as np
 
 from inductortune.accel_spec import AcceleratorSpec
+from inductortune.env import CUDA_TRITON
 from inductortune.legality import working_set_bytes
 from inductortune.placement import PlacementLocation, TensorPlacement
 from inductortune.search_space import KernelConfig, dtype_bytes
@@ -49,7 +50,10 @@ DEFAULT_THETA_PATH = CALIBRATION_DIR / "theta.json"
 
 def default_theta_path() -> Path:
     override = os.environ.get("INDUCTORTUNE_THETA")
-    return Path(override) if override else DEFAULT_THETA_PATH
+    if override:
+        return Path(override)
+    # CPU timings say nothing about a GPU, so each target has its own fit.
+    return CALIBRATION_DIR / "theta_cuda.json" if CUDA_TRITON else DEFAULT_THETA_PATH
 
 
 @dataclass
@@ -276,7 +280,7 @@ def _effective(
             int(problem["D"]),
         )
         q_blocks = max(1, math.ceil(s / bm))
-        kv_steps = max(1, math.ceil(s / bn))
+        kv_steps = max(1, math.ceil(int(problem.get("S_KV", s)) / bn))
         grid = b * h * q_blocks
         flops_step = 4.0 * bm * bn * d
         a_bytes_step = bm * bk * elem  # Q tile (D tiled at bk)
@@ -467,7 +471,7 @@ def _actual_flops(problem: dict[str, Any]) -> float:
         return 2.0 * int(problem["M"]) * int(problem["N"]) * int(problem["K"])
     if op == "attention":
         b, h, s, d = (int(problem[k]) for k in ("B", "H", "S", "D"))
-        return 4.0 * b * h * s * s * d
+        return 4.0 * b * h * s * int(problem.get("S_KV", s)) * d
     return float(problem.get("numel", 0)) * float(problem.get("n_ops", 4.0))
 
 

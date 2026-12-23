@@ -17,7 +17,7 @@ import torch
 
 from inductortune.accel_spec import AcceleratorSpec
 from inductortune.cost_model import simulate
-from inductortune.env import CUDA_AVAILABLE, DEVICE
+from inductortune.env import CUDA_AVAILABLE, CUDA_TRITON, DEVICE
 from inductortune.legality import PruneReport
 from inductortune.search_space import KernelConfig
 
@@ -216,11 +216,13 @@ def benchmark_topk(
     ranked = sorted(configs, key=lambda c: predicted[c.key].total_ns)
     # Benchmark each distinct executable tile once, then keep ranking order.
     top: list[KernelConfig] = []
-    seen: set[tuple[int, int, int, int]] = set()
+    seen: set[tuple[Any, ...]] = set()
+    op = problem.get("op", "gemm")
     for cfg in ranked:
-        if cfg.measurement_key in seen:
+        key = cfg.execution_key(op, on_gpu=CUDA_TRITON)
+        if key in seen:
             continue
-        seen.add(cfg.measurement_key)
+        seen.add(key)
         top.append(cfg)
         if len(top) >= max(1, int(top_k)):
             break
@@ -290,5 +292,5 @@ def _problem_flops(problem: dict[str, Any]) -> float:
     if op == "gemm":
         return 2.0 * problem["M"] * problem["N"] * problem["K"] * problem.get("batch", 1)
     if op == "attention":
-        return 4.0 * problem["B"] * problem["H"] * problem["S"] * problem["S"] * problem["D"]
+        return 4.0 * problem["B"] * problem["H"] * problem["S"] * problem.get("S_KV", problem["S"]) * problem["D"]
     return float(problem.get("numel", 1)) * float(problem.get("n_ops", 4))

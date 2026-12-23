@@ -28,10 +28,11 @@ from contextlib import contextmanager
 from dataclasses import dataclass, field
 from typing import Any, Callable, Iterator, Sequence
 
+from inductortune import __version__
 from inductortune.accel_spec import SPECS, AcceleratorSpec
 from inductortune.cache import TuningCache
 from inductortune.cost_model import simulate
-from inductortune.env import TRITON_AVAILABLE
+from inductortune.env import EXEC_TARGET, TRITON_AVAILABLE
 from inductortune.harness import benchmark_topk
 from inductortune.legality import PruneReport, prune
 from inductortune.search_space import KernelConfig
@@ -366,8 +367,8 @@ class PlacementAwareAutotuner:
                 self.problem.get("dtype", "float32"),
                 str(self.placements) if self.placements else "row_major",
                 self.spec.name,
-                "sim",
-                "0.1.0",
+                EXEC_TARGET,
+                __version__,
                 payload=result.to_dict(),
                 tuning_time_s=result.tuning_time_s,
             )

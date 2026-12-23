@@ -16,6 +16,7 @@ Each template exposes ``name``, ``problem_size(match)``,
 from __future__ import annotations
 
 import math
+import operator
 from dataclasses import dataclass, field
 from typing import Any, Callable, Sequence
 
@@ -23,9 +24,10 @@ import torch
 from torch.fx import GraphModule, Node
 
 from inductortune.accel_spec import AcceleratorSpec
+from inductortune.execute import run_attention, run_elementwise, run_gemm
 from inductortune.kernels.attention_triton import attention_source
+from inductortune.kernels.elementwise_triton import chain_source
 from inductortune.kernels.gemm_triton import gemm_source
-from inductortune.reference import tiled_attention, tiled_gemm
 from inductortune.search_space import (
     KernelConfig,
     attention_space,
@@ -142,9 +144,7 @@ class GemmTemplate(Template):
 
     def torch_reference(self, config: KernelConfig) -> Callable[..., torch.Tensor]:
         def run(a: torch.Tensor, b: torch.Tensor) -> torch.Tensor:
-            if a.dim() > 2:
-                return torch.stack([tiled_gemm(a[i], b[i], config) for i in range(a.shape[0])])
-            return tiled_gemm(a, b, config)
+            return run_gemm(a, b, config)
 
         return run
 
@@ -179,7 +179,7 @@ class AttentionTemplate(Template):
             b, h, s, d = shape
         else:
             raise ValueError(f"attention operand must be 3-D or 4-D, got {shape}")
-        return {
+        problem = {
             "op": "attention",
             "B": b,
             "H": h,
@@ -189,6 +189,11 @@ class AttentionTemplate(Template):
             "elem_bytes": _dtype_bytes(_dtype(q)),
             "causal": bool(match.extra.get("causal", False)),
         }
+        # Decoding against a KV cache has far fewer queries than keys.
+        kv_len = _shape(match.operands[1])[-2]
+        if kv_len != s:
+            problem["S_KV"] = kv_len
+        return problem
 
     def search_space(self, spec: AcceleratorSpec, problem: dict[str, Any]) -> list[KernelConfig]:
         return attention_space(spec, problem["B"], problem["H"], problem["S"], problem["D"])
@@ -201,7 +206,7 @@ class AttentionTemplate(Template):
 
         def run(q: torch.Tensor, k: torch.Tensor, v: torch.Tensor, mask: torch.Tensor | None = None):
             real_mask = None if mask is not None and mask.numel() == 0 else mask
-            return tiled_attention(
+            return run_attention(
                 q, k, v, real_mask, config, scale=scale, causal=bool(self._causal)
             )
 
@@ -215,8 +220,9 @@ class AttentionTemplate(Template):
         dtype = getattr(torch, problem["dtype"].replace("torch.", ""))
         gen = torch.Generator(device=device).manual_seed(0)
         q = torch.randn((b, h, s, d), device=device, dtype=dtype, generator=gen)
-        k = torch.randn((b, h, s, d), device=device, dtype=dtype, generator=gen)
-        v = torch.randn((b, h, s, d), device=device, dtype=dtype, generator=gen)
+        kv = problem.get("S_KV", s)
+        k = torch.randn((b, h, kv, d), device=device, dtype=dtype, generator=gen)
+        v = torch.randn((b, h, kv, d), device=device, dtype=dtype, generator=gen)
         return q, k, v
 
 
@@ -243,18 +249,9 @@ class ElementwiseTemplate(Template):
         return elementwise_space(spec, problem["numel"], problem["dtype"])
 
     def triton_source(self, config: KernelConfig) -> str:
-        return (
-            f"# inductortune fused-elementwise: chunk={config.block_m}, "
-            f"num_warps={config.num_warps}, load_style={config.load_style}\n"
-            "@triton.jit\n"
-            "def elementwise_kernel(x_ptr, out_ptr, n, CHUNK: tl.constexpr):\n"
-            "    pid = tl.program_id(0)\n"
-            "    offs = pid * CHUNK + tl.arange(0, CHUNK)\n"
-            "    mask = offs < n\n"
-            "    x = tl.load(x_ptr + offs, mask=mask)\n"
-            "    y = x  # fused pointwise chain body is generated from the FX chain\n"
-            "    tl.store(out_ptr + offs, y, mask=mask)\n"
-        )
+        header = f"# inductortune elementwise config: CHUNK={config.block_m}, num_warps={config.num_warps}\n"
+        source = getattr(self._chain, "triton_source", None)
+        return header + (source or "# no Triton kernel for this chain; it runs as PyTorch ops\n")
 
     def torch_reference(self, config: KernelConfig) -> Callable[..., torch.Tensor]:
         chain = self._chain
@@ -262,9 +259,7 @@ class ElementwiseTemplate(Template):
             raise RuntimeError("elementwise template was not bound to a chain")
 
         def run(*tensors: torch.Tensor) -> torch.Tensor:
-            from inductortune.reference import tiled_elementwise
-
-            return tiled_elementwise(chain, list(tensors), config)
+            return run_elementwise(chain, list(tensors), config)
 
         return run
 
@@ -377,6 +372,50 @@ def _args_and_kwargs(node: Node) -> tuple[list[Any], dict[str, Any]]:
     return list(node.args), dict(node.kwargs)
 
 
+#: Backend-specific SDPA ops that ``make_fx`` leaves behind, with the positions of
+#: ``attn_mask`` (None if keyword-only) and ``is_causal``. Each returns a tuple
+#: whose first element is the attention output.
+_SDPA_BACKENDS: dict[str, tuple[int | None, int]] = {
+    "aten._scaled_dot_product_flash_attention_for_cpu.default": (None, 4),
+    "aten._scaled_dot_product_flash_attention.default": (None, 4),
+    "aten._scaled_dot_product_efficient_attention.default": (3, 6),
+}
+
+
+def _match_sdpa_backend(node: Node) -> Match | None:
+    """Match a decomposed SDPA call whose only used output is the attention result."""
+    args, kwargs = _args_and_kwargs(node)
+    q, k, v = args[0], args[1], args[2]
+    # The op returns a tuple; tracing leaves unused getitems for the other entries.
+    if any(u.target is not operator.getitem for u in node.users):
+        return None
+    used = [u for u in node.users if u.users]
+    if len(used) != 1 or used[0].args[1] != 0:
+        return None
+    if not all(isinstance(t, Node) for t in (q, k, v)):
+        return None
+    mask_pos, causal_pos = _SDPA_BACKENDS[_target_name(node.target)]
+    mask = kwargs.get("attn_mask")
+    if mask_pos is not None and len(args) > mask_pos:
+        mask = args[mask_pos]
+    dropout_pos = 3 if mask_pos is None else 5
+    dropout = kwargs.get("dropout_p", args[dropout_pos] if len(args) > dropout_pos else 0.0)
+    if dropout:
+        return None
+    causal = bool(kwargs.get("is_causal", args[causal_pos] if len(args) > causal_pos else False))
+    scale = kwargs.get("scale")
+    template = AttentionTemplate()
+    template._scale = scale
+    template._causal = causal
+    return Match(
+        template=template,
+        output_node=used[0],
+        operands=[q, k, v],
+        nodes=[node, *node.users],
+        extra={"mask": mask if isinstance(mask, Node) else None, "causal": causal, "scale": scale},
+    )
+
+
 def _match_sdpa(node: Node) -> Match | None:
     args, kwargs = _args_and_kwargs(node)
     if len(args) < 3:
@@ -387,8 +426,11 @@ def _match_sdpa(node: Node) -> Match | None:
     mask = kwargs.get("attn_mask", args[3] if len(args) > 3 else None)
     is_causal = bool(kwargs.get("is_causal", args[5] if len(args) > 5 else False))
     scale = kwargs.get("scale", args[6] if len(args) > 6 else None)
+    if kwargs.get("dropout_p", args[4] if len(args) > 4 else 0.0):
+        return None
     template = AttentionTemplate()
     template._scale = scale
+    template._causal = is_causal
     return Match(
         template=template,
         output_node=node,
@@ -514,6 +556,7 @@ def _match_manual_attention(node: Node) -> Match | None:
     mask: Node | None = None
     invert_mask = False
     cur = softmax.args[0]
+    scores = cur
     if not isinstance(cur, Node):
         return None
     backward_nodes: list[Node] = []
@@ -600,6 +643,7 @@ def _match_manual_attention(node: Node) -> Match | None:
             "causal": False,
             "scale": scale,
             "manual": True,
+            "scores_shape": list(_shape(scores)),
             "output_shape": list(_shape(pv)),
         },
     )
@@ -720,6 +764,8 @@ def match_graph(gm: GraphModule, example_inputs: Sequence[Any] | None = None) ->
         match: Match | None = None
         if _target_name(node.target) == "aten.scaled_dot_product_attention.default":
             match = _match_sdpa(node)
+        elif _target_name(node.target) in _SDPA_BACKENDS:
+            match = _match_sdpa_backend(node)
         elif _target_name(node.target) in (
             "aten.softmax.int",
             "aten._softmax.default",
@@ -757,6 +803,23 @@ def match_graph(gm: GraphModule, example_inputs: Sequence[Any] | None = None) ->
     return matches
 
 
+def bind_chain(submodule: GraphModule) -> Callable[[Sequence[torch.Tensor]], torch.Tensor]:
+    """Wrap a pointwise graph as a callable that also carries its Triton source."""
+
+    def chain_fn(tensors: Sequence[torch.Tensor]) -> torch.Tensor:
+        return submodule(*tensors)
+
+    chain_fn.triton_source = chain_source(submodule)  # type: ignore[attr-defined]
+    return chain_fn
+
+
+def chain_from_function(fn: Callable[..., torch.Tensor], *example: torch.Tensor):
+    """Build a chain from a Python function, as the matcher would from its graph."""
+    from torch.fx.experimental.proxy_tensor import make_fx
+
+    return bind_chain(make_fx(fn)(*example))
+
+
 def build_chain_module(gm: GraphModule, match: Match) -> Callable[[Sequence[torch.Tensor]], torch.Tensor]:
     """Compile a pointwise chain into a standalone callable over its inputs."""
     from torch.fx import Graph
@@ -780,11 +843,7 @@ def build_chain_module(gm: GraphModule, match: Match) -> Callable[[Sequence[torc
     submodule.eval()
     for p in submodule.parameters():
         p.requires_grad_(False)
-
-    def chain_fn(tensors: Sequence[torch.Tensor]) -> torch.Tensor:
-        return submodule(*tensors)
-
-    return chain_fn
+    return bind_chain(submodule)
 
 
 def _replace_nodes(value: Any, env: dict[Node, Node]) -> Any:
