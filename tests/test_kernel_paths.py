@@ -62,6 +62,20 @@ def test_gemm_grid_mappings_cover_every_tile(mapping) -> None:
     assert torch.allclose(run_gemm(a, b, cfg), a @ b, atol=1e-3)
 
 
+@pytest.mark.skipif(not CUDA_TRITON, reason="CUDA + Triton only")
+@pytest.mark.parametrize("tf32", [False, True])
+def test_kernels_follow_the_tf32_setting_of_pytorch(tf32) -> None:  # pragma: no cover - GPU only
+    a, b = _rand(256, 256), _rand(256, 256)
+    exact = a.double() @ b.double()
+    before = torch.backends.cuda.matmul.allow_tf32
+    torch.backends.cuda.matmul.allow_tf32 = tf32
+    try:
+        error = (run_gemm(a, b, KernelConfig(64, 64, 32)) - exact).abs().max().item()
+    finally:
+        torch.backends.cuda.matmul.allow_tf32 = before
+    assert (error > 1e-3) == tf32
+
+
 @pytest.mark.parametrize("scale", [0.5, 1.0])
 def test_attention_keeps_the_scale_of_the_graph(scale) -> None:
     args = _rand(2, 4, 20, 32), _rand(2, 4, 20, 32), _rand(2, 4, 20, 32)
@@ -194,3 +208,44 @@ def test_profiler_sees_the_triton_kernels() -> None:  # pragma: no cover - GPU o
     if not any("cuda" in n.lower() for n in names):
         pytest.skip("CUDA activity tracing is not available on this host")
     assert any("inductortune_gemm_kernel" in n for n in names), names
+
+
+def test_a_config_that_does_not_fit_is_shrunk_unless_it_is_being_timed() -> None:
+    from inductortune.execute import OutOfResources, exact_configs, launch_fitting
+
+    tried = []
+
+    def launch(cfg):
+        tried.append((cfg.block_m, cfg.block_n, cfg.num_stages))
+        if cfg.block_m * cfg.block_n * cfg.num_stages > 64 * 64:
+            raise OutOfResources("shared memory", 2, 1) if CUDA_TRITON else OutOfResources()
+        return torch.zeros(1)
+
+    config = KernelConfig(128, 64, 32, num_stages=2)
+    with exact_configs(), pytest.raises(OutOfResources):
+        launch_fitting("test", torch.float32, launch, config)
+    assert tried == [(128, 64, 2)]
+    launch_fitting("test", torch.float32, launch, config)
+    assert tried[1:] == [(128, 64, 2), (128, 64, 1), (64, 64, 1)]
+    launch_fitting("test", torch.float32, launch, config)
+    assert tried[4:] == [(64, 64, 1)]
+
+
+def test_the_tuner_skips_configs_that_do_not_fit() -> None:
+    from inductortune.accel_spec import SPECS
+    from inductortune.execute import OutOfResources
+    from inductortune.harness import benchmark_topk
+
+    def runner(cfg):
+        def run():
+            if cfg.block_m > 32:
+                raise OutOfResources("shared memory", 2, 1) if CUDA_TRITON else OutOfResources()
+
+        return run
+
+    problem = {"op": "gemm", "M": 256, "N": 256, "K": 256, "dtype": "float32", "elem_bytes": 4}
+    configs = [KernelConfig(m, 64, 32) for m in (256, 128, 64, 32, 16)]
+    result = benchmark_topk(configs, problem=problem, spec=SPECS["cnm_v1"], runner=runner,
+                            baseline=lambda: None, baseline_name="nothing", top_k=2)
+    assert result.benchmarked == 2
+    assert result.best_config.block_m <= 32

@@ -18,6 +18,7 @@ import torch
 from inductortune.accel_spec import AcceleratorSpec
 from inductortune.cost_model import simulate
 from inductortune.env import CUDA_AVAILABLE, CUDA_TRITON, DEVICE
+from inductortune.execute import OutOfResources, exact_configs
 from inductortune.legality import PruneReport
 from inductortune.search_space import KernelConfig
 
@@ -214,8 +215,9 @@ def benchmark_topk(
     t_start = time.perf_counter()
     predicted = {c.key: simulate(c, problem, spec, placements=placements) for c in configs}
     ranked = sorted(configs, key=lambda c: predicted[c.key].total_ns)
-    # Benchmark each distinct executable tile once, then keep ranking order.
-    top: list[KernelConfig] = []
+    # Benchmark each distinct executable tile once, in ranking order. A config that
+    # does not fit on the GPU makes room for the next one.
+    distinct: list[KernelConfig] = []
     seen: set[tuple[Any, ...]] = set()
     op = problem.get("op", "gemm")
     for cfg in ranked:
@@ -223,9 +225,7 @@ def benchmark_topk(
         if key in seen:
             continue
         seen.add(key)
-        top.append(cfg)
-        if len(top) >= max(1, int(top_k)):
-            break
+        distinct.append(cfg)
 
     flops = flops if flops is not None else _problem_flops(problem)
     bytes_moved = (
@@ -236,9 +236,17 @@ def benchmark_topk(
 
     table: list[dict[str, Any]] = []
     best_measured: tuple[float, KernelConfig] | None = None
-    for rank, cfg in enumerate(top):
+    did_not_fit = 0
+    for rank, cfg in enumerate(distinct):
+        if len(table) >= max(1, int(top_k)):
+            break
         fn = runner(cfg)
-        m = measure(fn, warmup=warmup, iters=iters, flops=flops)
+        try:
+            with exact_configs():
+                m = measure(fn, warmup=warmup, iters=iters, flops=flops)
+        except OutOfResources:
+            did_not_fit += 1
+            continue
         row = {
             "rank_predicted": rank,
             "config": cfg.to_dict(),
@@ -257,7 +265,8 @@ def benchmark_topk(
             best_measured = (m.median_ns, cfg)
 
     baseline_m = measure(baseline, warmup=warmup, iters=iters, flops=flops)
-    assert best_measured is not None
+    if best_measured is None:
+        raise RuntimeError(f"none of the {did_not_fit} configs fits on this GPU")
     best_ns, best_cfg = best_measured
     # Simulated speedup against a fixed vendor-like baseline config.
     sim_best = predicted[best_cfg.key].total_ns
@@ -278,12 +287,12 @@ def benchmark_topk(
         simulated_speedup_vs_baseline=sim_base / sim_best if sim_best > 0 else 0.0,
         candidates=len(configs),
         legal=len(configs),
-        benchmarked=len(top),
+        benchmarked=len(table),
         prune_report=PruneReport(total=len(configs), legal=len(configs)),
         table=table,
         tuning_time_s=tune_time,
         exec_backend=predicted[best_cfg.key].sim_backend,
-        extra=extra or {},
+        extra={**(extra or {}), "did_not_fit": did_not_fit},
     )
 
 

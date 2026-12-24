@@ -13,7 +13,7 @@ def inductortune_gemm_kernel(
     a_ptr, b_ptr, c_ptr, M, N, K,
     stride_ab, stride_am, stride_ak, stride_bb, stride_bk, stride_bn, stride_cb, stride_cm, stride_cn,
     BLOCK_M: tl.constexpr, BLOCK_N: tl.constexpr, BLOCK_K: tl.constexpr,
-    GROUP_M: tl.constexpr, GRID_MAPPING: tl.constexpr,
+    GROUP_M: tl.constexpr, GRID_MAPPING: tl.constexpr, ALLOW_TF32: tl.constexpr,
 ):
     pid = tl.program_id(0)
     batch = tl.program_id(1).to(tl.int64)
@@ -45,7 +45,7 @@ def inductortune_gemm_kernel(
     for _ in range(0, tl.cdiv(K, BLOCK_K)):
         a = tl.load(a_ptrs, mask=(offs_m[:, None] < M) & (offs_k[None, :] < K), other=0.0)
         b = tl.load(b_ptrs, mask=(offs_k[:, None] < K) & (offs_n[None, :] < N), other=0.0)
-        acc += tl.dot(a, b)
+        acc += tl.dot(a, b, allow_tf32=ALLOW_TF32)
         offs_k += BLOCK_K
         a_ptrs += BLOCK_K * stride_ak
         b_ptrs += BLOCK_K * stride_bk

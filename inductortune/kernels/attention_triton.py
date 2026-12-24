@@ -64,6 +64,8 @@ def run_attention_triton(
         HEAD_DIM=max(16, triton.next_power_of_2(d)),
         HAS_MASK=mask is not None,
         CAUSAL=bool(causal),
+        # Triton rounds fp32 products to TF32 by default; PyTorch only when asked to.
+        ALLOW_TF32=torch.backends.cuda.matmul.allow_tf32,
         num_warps=config.num_warps,
         num_stages=config.num_stages,
     )

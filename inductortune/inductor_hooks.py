@@ -397,13 +397,14 @@ class PlacementAwareAutotuner:
     def __call__(self, fn: Callable[..., Any]) -> Callable[..., Any]:
         """Decorator form: use as ``triton.autotune`` on the CUDA path."""
         ranked = self.filter_and_rank()
-        if TRITON_AVAILABLE:  # pragma: no cover - CUDA only
+        # ``triton.autotune`` only takes kernels made with ``triton.jit``.
+        if TRITON_AVAILABLE and hasattr(fn, "arg_names"):  # pragma: no cover - CUDA only
             import triton
 
             cfgs = self.triton_configs()
             if not cfgs:
                 return fn
-            return triton.autotune(configs=cfgs, key=[self.key or "M"]) (fn)
+            return triton.autotune(configs=cfgs, key=[self.key or "M"])(fn)
         wrapped = fn
         wrapped.inductortune_autotuner = self  # type: ignore[attr-defined]
         wrapped.inductortune_ranked_configs = ranked  # type: ignore[attr-defined]

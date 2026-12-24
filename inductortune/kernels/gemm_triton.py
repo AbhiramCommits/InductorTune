@@ -60,6 +60,8 @@ def run_gemm_triton(a, b, config: KernelConfig):  # pragma: no cover - CUDA only
         BLOCK_K=config.block_k,
         GROUP_M=config.group_m,
         GRID_MAPPING=MATMUL_GRID_FLAG.get(config.grid_mapping, 0),
+        # Triton rounds fp32 products to TF32 by default; PyTorch only when asked to.
+        ALLOW_TF32=torch.backends.cuda.matmul.allow_tf32,
         num_warps=config.num_warps,
         num_stages=config.num_stages,
     )

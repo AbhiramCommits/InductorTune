@@ -15,6 +15,7 @@ def inductortune_attention_kernel(
     H, Q_LEN, KV_LEN, D, sm_scale,
     BLOCK_M: tl.constexpr, BLOCK_N: tl.constexpr,
     HEAD_DIM: tl.constexpr, HAS_MASK: tl.constexpr, CAUSAL: tl.constexpr,
+    ALLOW_TF32: tl.constexpr,
 ):
     # HEAD_DIM is D rounded up to a power of two; D is the real head size.
     start_m = tl.program_id(0)
@@ -49,7 +50,7 @@ def inductortune_attention_kernel(
         kv_mask = (n_offs[:, None] < KV_LEN) & (offs_d[None, :] < D)
         k_ptrs = K + k_offset + n_offs[:, None] * stride_kn + offs_d[None, :] * stride_kd
         k = tl.load(k_ptrs, mask=kv_mask, other=0.0)
-        qk = tl.dot(q, tl.trans(k)).to(tl.float32) * sm_scale
+        qk = tl.dot(q, tl.trans(k), allow_tf32=ALLOW_TF32).to(tl.float32) * sm_scale
         if HAS_MASK:
             m_ptrs = Mask + m_offset + offs_m[:, None] * stride_mm + n_offs[None, :] * stride_mn
             mask = tl.load(m_ptrs, mask=(offs_m[:, None] < Q_LEN) & (n_offs[None, :] < KV_LEN), other=0.0)
@@ -67,7 +68,7 @@ def inductortune_attention_kernel(
         acc = acc * alpha[:, None]
         v_ptrs = V + v_offset + n_offs[:, None] * stride_vn + offs_d[None, :] * stride_vd
         v = tl.load(v_ptrs, mask=kv_mask, other=0.0)
-        acc += tl.dot(p.to(v.dtype), v).to(tl.float32)
+        acc += tl.dot(p.to(v.dtype), v, allow_tf32=ALLOW_TF32).to(tl.float32)
         m_i = m_new
 
     acc = acc / tl.maximum(l_i, 1e-20)[:, None]

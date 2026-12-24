@@ -79,7 +79,7 @@ def measure_all(out: Path, limit: int | None) -> None:
     import torch
 
     from inductortune.env import CUDA_TRITON
-    from inductortune.execute import EXECUTIONS
+    from inductortune.execute import EXECUTIONS, exact_configs
     from inductortune.harness import measure
     from inductortune.lowering import (
         AttentionTemplate,
@@ -108,7 +108,8 @@ def measure_all(out: Path, limit: int | None) -> None:
                 break
             run = template.torch_reference(cfgs[0])
             try:
-                m = measure(lambda run=run, inputs=inputs: run(*inputs), warmup=3, iters=15)
+                with exact_configs():
+                    m = measure(lambda run=run, inputs=inputs: run(*inputs), warmup=3, iters=15)
             except Exception as exc:  # a kernel the compiler rejects is a result too
                 failed += 1
                 rows.append({"key": list(key), "error": f"{type(exc).__name__}: {exc}"[:300]})
