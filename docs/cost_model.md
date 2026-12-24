@@ -1,5 +1,9 @@
 # Cost model
 
+The model describes the simulated accelerator. On an A40 its best eight
+matmul kernels were slower than eight random ones (`results/gpu/cost_model.json`), so GPU tuning does not use it to
+choose what to benchmark.
+
 The model predicts the execution time of one `KernelConfig` on one problem for
 the `AcceleratorSpec` (default `cnm_v1`). All times are nanoseconds.
 
@@ -118,7 +122,7 @@ Metrics reported by `cli calibrate`:
 * Spearman rank correlation between predicted and measured times,
 * the simulator backend used (`cpp` or `python`) and the calibration wall time.
 
-On this CPU-only host the samples are real wall-clock measurements of the tiled
+On a CPU the samples are wall-clock measurements of the tiled
 torch reference kernels. On a CUDA host the same procedure measures the Triton
 kernels. θ therefore absorbs the difference between the paper accelerator and
 the machine actually used; the uncalibrated `raw_total_ns` preserves the

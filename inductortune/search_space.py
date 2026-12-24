@@ -109,6 +109,25 @@ class KernelConfig:
         """
         return (self.block_m, self.block_n, self.block_k, self.num_warps)
 
+    def execution_key(self, op: str, on_gpu: bool) -> tuple[Any, ...]:
+        """Configs with the same key launch the same kernel for ``op``.
+
+        ``load_style`` only exists in the simulated accelerator, so it never
+        changes what runs. The Triton GEMM does use the grid mapping, grouping
+        and pipeline depth, which the CPU reference ignores.
+        """
+        if not on_gpu:
+            return self.measurement_key
+        if op == "elementwise":
+            return (self.block_m, self.num_warps)
+        if op == "attention":
+            return (self.block_m, self.block_n, self.num_warps, self.num_stages)
+        group = self.group_m if self.grid_mapping == "swizzle_grouped" else 0
+        return (
+            self.block_m, self.block_n, self.block_k, self.num_warps, self.num_stages,
+            self.grid_mapping, group,
+        )
+
     def describe(self) -> str:
         return (
             f"{self.block_m}x{self.block_n}x{self.block_k} g{self.group_m} "

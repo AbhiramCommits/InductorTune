@@ -1,0 +1,15 @@
+{
+  "name": "a40",
+  "num_cores": 84,
+  "sram_bytes_per_core": 101376,
+  "dma_bandwidth_gbps": 696,
+  "hbm_bandwidth_gbps": 696,
+  "peak_flops_tflops": 37.4,
+  "dma_latency_ns": 600,
+  "launch_overhead_ns": 2500,
+  "vector_width": 16,
+  "min_dma_burst_bytes": 1,
+  "num_sram_banks": 8,
+  "max_grid_blocks": 2147483647,
+  "scratchpad": false
+}

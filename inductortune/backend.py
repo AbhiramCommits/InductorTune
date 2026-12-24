@@ -27,7 +27,7 @@ import torch
 from torch.fx import GraphModule, Node
 
 from inductortune import __version__, ops
-from inductortune.accel_spec import SPECS, AcceleratorSpec
+from inductortune.accel_spec import AcceleratorSpec, default_spec
 from inductortune.cache import TuningCache
 from inductortune.env import EXEC_BACKEND
 from inductortune.lowering import Match, build_chain_module, match_graph
@@ -275,12 +275,25 @@ def _emit_match(graph, match: Match, cfg_id: int, out: Node) -> Node:
 
             q, k, v = to3d(q), to3d(k), to3d(v)
         mask = match.extra.get("mask")
+        if mask is not None and match.extra.get("manual"):
+            # The scores were (B, H, Sq, Sk); q/k/v are now (B*H, S, D).
+            sh = _shape_of(mask)
+            full = match.extra["scores_shape"]
+            if len(sh) == 4 and len(full) == 4 and sh[0] * sh[1] != 1:
+                bh = [full[0], full[1], sh[2], sh[3]]
+                mask = graph.call_function(torch.ops.aten.expand.default, (mask, bh))
+                mask = graph.call_function(
+                    torch.ops.aten.reshape.default, (mask, [bh[0] * bh[1], sh[2], sh[3]])
+                )
         if mask is not None and match.extra.get("invert_mask"):
             mask = graph.call_function(torch.ops.aten.logical_not.default, (mask,))
         if mask is None:
             mask = graph.call_function(torch.ops.aten.new_empty.default, (q, [0]))
         causal = bool(match.extra.get("causal", False))
-        node = graph.call_function(ops.attention_op, (q, k, v, mask, cfg_id, causal))
+        scale = match.extra.get("scale")
+        if scale is None:
+            scale = _shape_of(q)[-1] ** -0.5
+        node = graph.call_function(ops.attention_op, (q, k, v, mask, cfg_id, causal, float(scale)))
         out_shape = match.extra.get("output_shape")
         if out_shape and len(out_shape) != 3:
             node = graph.call_function(
@@ -368,7 +381,7 @@ def inductortune_backend(
 ) -> Callable[..., Any]:
     """Dynamo backend entry point registered under ``backend="inductortune"``."""
     global _LAST_INFO, _ACTIVE_GM
-    spec = SPECS["cnm_v1"]
+    spec = default_spec()
     info: dict[str, Any] = {
         "backend": BACKEND_NAME,
         "inductortune_version": __version__,

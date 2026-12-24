@@ -13,19 +13,12 @@ from __future__ import annotations
 
 import itertools
 from dataclasses import dataclass
-from typing import Any, Callable, Sequence
+from typing import Any
 
 import torch
 from torch import Tensor
 
-from inductortune.env import TRITON_AVAILABLE
-from inductortune.reference import (
-    tiled_addmm,
-    tiled_attention,
-    tiled_bmm,
-    tiled_elementwise,
-    tiled_gemm,
-)
+from inductortune.execute import run_addmm, run_attention, run_elementwise, run_gemm
 from inductortune.search_space import KernelConfig
 
 __all__ = [
@@ -75,23 +68,11 @@ def registry_size() -> int:
     return len(_REGISTRY)
 
 
-def _run_gemm(a: Tensor, b: Tensor, cfg: KernelConfig) -> Tensor:
-    if a.is_cuda and TRITON_AVAILABLE:  # pragma: no cover - CUDA only
-        from inductortune.kernels.gemm_triton import run_gemm_triton
-
-        if a.dim() == 2:
-            return run_gemm_triton(a, b, cfg)
-        return torch.stack([run_gemm_triton(a[i], b[i], cfg) for i in range(a.shape[0])])
-    if a.dim() == 2:
-        return tiled_gemm(a, b, cfg)
-    return tiled_bmm(a, b, cfg)
-
-
 @torch.library.custom_op("inductortune::gemm", mutates_args=())
 def gemm(a: Tensor, b: Tensor, cfg_id: int) -> Tensor:
     """Tuned 2-D matmul."""
     entry = lookup_kernel(cfg_id)
-    return _run_gemm(a, b, entry.config)
+    return run_gemm(a, b, entry.config)
 
 
 @gemm.register_fake
@@ -103,7 +84,7 @@ def _(a: Tensor, b: Tensor, cfg_id: int) -> Tensor:
 def bmm(a: Tensor, b: Tensor, cfg_id: int) -> Tensor:
     """Tuned batched matmul."""
     entry = lookup_kernel(cfg_id)
-    return _run_gemm(a, b, entry.config)
+    return run_gemm(a, b, entry.config)
 
 
 @bmm.register_fake
@@ -117,13 +98,7 @@ def addmm(
 ) -> Tensor:
     """Tuned ``beta * bias + alpha * (a @ b)``."""
     entry = lookup_kernel(cfg_id)
-    if a.is_cuda and TRITON_AVAILABLE:  # pragma: no cover - CUDA only
-        from inductortune.kernels.gemm_triton import run_gemm_triton
-
-        prod = run_gemm_triton(a, b, entry.config)
-        out = prod * alpha
-        return out if beta == 0.0 else out + bias * beta
-    return tiled_addmm(bias, a, b, entry.config, beta=beta, alpha=alpha)
+    return run_addmm(bias, a, b, entry.config, beta=beta, alpha=alpha)
 
 
 @addmm.register_fake
@@ -133,20 +108,18 @@ def _(bias: Tensor, a: Tensor, b: Tensor, cfg_id: int, beta: float, alpha: float
 
 @torch.library.custom_op("inductortune::attention", mutates_args=())
 def attention(
-    q: Tensor, k: Tensor, v: Tensor, mask: Tensor, cfg_id: int, causal: bool
+    q: Tensor, k: Tensor, v: Tensor, mask: Tensor, cfg_id: int, causal: bool, scale: float
 ) -> Tensor:
     """Tuned flash-style attention. An empty ``mask`` means no mask."""
     entry = lookup_kernel(cfg_id)
     real_mask: Tensor | None = None if mask.numel() == 0 else mask
-    if q.is_cuda and TRITON_AVAILABLE:  # pragma: no cover - CUDA only
-        from inductortune.kernels.attention_triton import run_attention_triton
-
-        return run_attention_triton(q, k, v, real_mask, entry.config, causal=causal)
-    return tiled_attention(q, k, v, real_mask, entry.config, causal=causal)
+    return run_attention(q, k, v, real_mask, entry.config, scale=scale, causal=causal)
 
 
 @attention.register_fake
-def _(q: Tensor, k: Tensor, v: Tensor, mask: Tensor, cfg_id: int, causal: bool) -> Tensor:
+def _(
+    q: Tensor, k: Tensor, v: Tensor, mask: Tensor, cfg_id: int, causal: bool, scale: float
+) -> Tensor:
     return q.new_empty(q.shape)
 
 
@@ -154,13 +127,13 @@ def _(q: Tensor, k: Tensor, v: Tensor, mask: Tensor, cfg_id: int, causal: bool) 
 def elementwise(inputs: list[Tensor], cfg_id: int) -> Tensor:
     """A fused pointwise chain executed in ``block_m``-element chunks."""
     entry = lookup_kernel(cfg_id)
-    fn: Callable[[Sequence[Tensor]], Tensor] = entry.payload
-    return tiled_elementwise(fn, inputs, entry.config)
+    return run_elementwise(entry.payload, inputs, entry.config)
 
 
 @elementwise.register_fake
 def _(inputs: list[Tensor], cfg_id: int) -> Tensor:
-    return torch.empty_like(inputs[0])
+    # Inputs may broadcast, so the output shape comes from the chain itself.
+    return lookup_kernel(cfg_id).payload(inputs)
 
 
 # Convenient OpOverload handles used by the FX rewriter.

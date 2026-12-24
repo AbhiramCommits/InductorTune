@@ -18,7 +18,7 @@ from inductortune import __version__
 from inductortune.accel_spec import AcceleratorSpec
 from inductortune.cache import TuningCache
 from inductortune.cost_model import simulate
-from inductortune.env import DEVICE, EXEC_BACKEND
+from inductortune.env import DEVICE, EXEC_BACKEND, EXEC_TARGET
 from inductortune.harness import TuningResult, benchmark_topk
 from inductortune.legality import prune
 from inductortune.search_space import KernelConfig
@@ -140,7 +140,7 @@ def tune_problem(
 
     entry = None
     if cache is not None and options.use_cache:
-        entry = cache.get(signature, shape, dtype, layout_tag, spec.name, EXEC_BACKEND, __version__)
+        entry = cache.get(signature, shape, dtype, layout_tag, spec.name, EXEC_TARGET, __version__)
     if entry is not None:
         hit_start = time.perf_counter()
         result = TuningResult.from_dict(entry.payload)
@@ -186,7 +186,7 @@ def tune_problem(
             dtype,
             layout_tag,
             spec.name,
-            EXEC_BACKEND,
+            EXEC_TARGET,
             __version__,
             payload=result.to_dict(),
             tuning_time_s=result.tuning_time_s,
@@ -290,5 +290,5 @@ def _problem_flops(problem: dict[str, Any]) -> float:
     if op == "gemm":
         return 2.0 * problem["M"] * problem["N"] * problem["K"] * problem.get("batch", 1)
     if op == "attention":
-        return 4.0 * problem["B"] * problem["H"] * problem["S"] * problem["S"] * problem["D"]
+        return 4.0 * problem["B"] * problem["H"] * problem["S"] * problem.get("S_KV", problem["S"]) * problem["D"]
     return float(problem.get("numel", 1)) * float(problem.get("n_ops", 4))

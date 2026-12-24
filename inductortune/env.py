@@ -43,6 +43,11 @@ EXEC_BACKEND: ExecBackend = "cuda_triton" if (CUDA_AVAILABLE and TRITON_AVAILABL
 #: Convenience boolean for ``@pytest.mark.skipif(not CUDA_TRITON)`` markers.
 CUDA_TRITON: bool = EXEC_BACKEND == "cuda_triton"
 
+#: Cache key component: a config tuned on one GPU model says nothing about another.
+EXEC_TARGET: str = (
+    f"{EXEC_BACKEND}:{torch.cuda.get_device_name(0)}" if EXEC_BACKEND == "cuda_triton" else EXEC_BACKEND
+)
+
 DEVICE: torch.device = torch.device("cuda" if CUDA_AVAILABLE else "cpu")
 DEFAULT_DTYPE: torch.dtype = torch.float32
 DEFAULT_DTYPE_NAME: str = "float32"
@@ -52,7 +57,7 @@ CPU_THREADS: int = max(1, min(4, torch.get_num_threads()))
 
 #: Human-readable note used in every artifact when the CUDA path is unavailable.
 CUDA_UNAVAILABLE_NOTE = (
-    "not measured on this host (no CUDA)"
+    "CPU run, no CUDA"
     if not CUDA_AVAILABLE
     else ""
 )

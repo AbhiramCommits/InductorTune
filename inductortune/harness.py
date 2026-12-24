@@ -8,6 +8,7 @@ GFLOP/s and GB/s against the accelerator spec's roofline.
 
 from __future__ import annotations
 
+import random
 import statistics
 import time
 from dataclasses import asdict, dataclass, field
@@ -17,7 +18,8 @@ import torch
 
 from inductortune.accel_spec import AcceleratorSpec
 from inductortune.cost_model import simulate
-from inductortune.env import CUDA_AVAILABLE, DEVICE
+from inductortune.env import CUDA_AVAILABLE, CUDA_TRITON, DEVICE
+from inductortune.execute import OutOfResources, exact_configs
 from inductortune.legality import PruneReport
 from inductortune.search_space import KernelConfig
 
@@ -210,20 +212,30 @@ def benchmark_topk(
     bytes_moved: float | None = None,
     extra: dict[str, Any] | None = None,
 ) -> TuningResult:
-    """Rank by cost model, benchmark only the top-K survivors, pick the winner."""
+    """Benchmark ``top_k`` configs that fit and pick the fastest.
+
+    For the simulated accelerator these are the best by cost model. On a GPU they are a
+    fixed random sample: there the model's matmul picks were worse than chance
+    (``results/gpu/cost_model.json``).
+    """
     t_start = time.perf_counter()
     predicted = {c.key: simulate(c, problem, spec, placements=placements) for c in configs}
     ranked = sorted(configs, key=lambda c: predicted[c.key].total_ns)
-    # Benchmark each distinct executable tile once, then keep ranking order.
-    top: list[KernelConfig] = []
-    seen: set[tuple[int, int, int, int]] = set()
+    rank_of = {cfg.key: rank for rank, cfg in enumerate(ranked)}
+    if not spec.scratchpad:
+        ranked = sorted(configs, key=lambda c: c.key)
+        random.Random(0).shuffle(ranked)
+    # Benchmark each distinct executable tile once, in this order. A config that
+    # does not fit on the GPU makes room for the next one.
+    distinct: list[KernelConfig] = []
+    seen: set[tuple[Any, ...]] = set()
+    op = problem.get("op", "gemm")
     for cfg in ranked:
-        if cfg.measurement_key in seen:
+        key = cfg.execution_key(op, on_gpu=CUDA_TRITON)
+        if key in seen:
             continue
-        seen.add(cfg.measurement_key)
-        top.append(cfg)
-        if len(top) >= max(1, int(top_k)):
-            break
+        seen.add(key)
+        distinct.append(cfg)
 
     flops = flops if flops is not None else _problem_flops(problem)
     bytes_moved = (
@@ -234,11 +246,19 @@ def benchmark_topk(
 
     table: list[dict[str, Any]] = []
     best_measured: tuple[float, KernelConfig] | None = None
-    for rank, cfg in enumerate(top):
+    did_not_fit = 0
+    for cfg in distinct:
+        if len(table) >= max(1, int(top_k)):
+            break
         fn = runner(cfg)
-        m = measure(fn, warmup=warmup, iters=iters, flops=flops)
+        try:
+            with exact_configs():
+                m = measure(fn, warmup=warmup, iters=iters, flops=flops)
+        except OutOfResources:
+            did_not_fit += 1
+            continue
         row = {
-            "rank_predicted": rank,
+            "rank_predicted": rank_of[cfg.key],
             "config": cfg.to_dict(),
             "predicted_ns": round(predicted[cfg.key].total_ns, 3),
             "predicted_raw_spec_ns": round(predicted[cfg.key].raw_total_ns, 3),
@@ -255,7 +275,8 @@ def benchmark_topk(
             best_measured = (m.median_ns, cfg)
 
     baseline_m = measure(baseline, warmup=warmup, iters=iters, flops=flops)
-    assert best_measured is not None
+    if best_measured is None:
+        raise RuntimeError(f"none of the {did_not_fit} configs fits on this GPU")
     best_ns, best_cfg = best_measured
     # Simulated speedup against a fixed vendor-like baseline config.
     sim_best = predicted[best_cfg.key].total_ns
@@ -276,12 +297,12 @@ def benchmark_topk(
         simulated_speedup_vs_baseline=sim_base / sim_best if sim_best > 0 else 0.0,
         candidates=len(configs),
         legal=len(configs),
-        benchmarked=len(top),
+        benchmarked=len(table),
         prune_report=PruneReport(total=len(configs), legal=len(configs)),
         table=table,
         tuning_time_s=tune_time,
         exec_backend=predicted[best_cfg.key].sim_backend,
-        extra=extra or {},
+        extra={**(extra or {}), "did_not_fit": did_not_fit},
     )
 
 
@@ -290,5 +311,5 @@ def _problem_flops(problem: dict[str, Any]) -> float:
     if op == "gemm":
         return 2.0 * problem["M"] * problem["N"] * problem["K"] * problem.get("batch", 1)
     if op == "attention":
-        return 4.0 * problem["B"] * problem["H"] * problem["S"] * problem["S"] * problem["D"]
+        return 4.0 * problem["B"] * problem["H"] * problem["S"] * problem.get("S_KV", problem["S"]) * problem["D"]
     return float(problem.get("numel", 1)) * float(problem.get("n_ops", 4))

@@ -133,8 +133,11 @@ def tiled_attention(
                 scores = scores.masked_fill(k_pos > q_pos, float("-inf"))
             block_max = scores.amax(dim=-1)
             new_max = torch.maximum(row_max, block_max)
-            alpha = torch.exp(row_max - new_max)
-            probs = torch.exp(scores - new_max.unsqueeze(-1))
+            # Until a row sees an unmasked key its maximum is -inf, and
+            # -inf - -inf would turn the whole row into NaN.
+            base = new_max.masked_fill(torch.isneginf(new_max), 0.0)
+            alpha = torch.exp(row_max - base)
+            probs = torch.exp(scores - base.unsqueeze(-1))
             row_sum = row_sum * alpha + probs.sum(dim=-1)
             acc = acc * alpha.unsqueeze(-1) + torch.matmul(probs, v[:, :, k0:k1, :].float())
             row_max = new_max

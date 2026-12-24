@@ -24,7 +24,12 @@ from inductortune.cost_model import (
 from inductortune.env import DEVICE, EXEC_BACKEND, capability_banner
 from inductortune.harness import measure
 from inductortune.legality import prune
-from inductortune.lowering import AttentionTemplate, ElementwiseTemplate, GemmTemplate
+from inductortune.lowering import (
+    AttentionTemplate,
+    ElementwiseTemplate,
+    GemmTemplate,
+    chain_from_function,
+)
 from inductortune.search_space import KernelConfig, attention_space, elementwise_space, gemm_space
 
 __all__ = ["build_samples", "calibrate_host"]
@@ -49,7 +54,9 @@ def build_samples(smoke: bool = False) -> list[CalibrationSample]:
     gemm = GemmTemplate()
     attn = AttentionTemplate()
     ew = ElementwiseTemplate()
-    ew._chain = lambda ts: torch.nn.functional.gelu(ts[0]) * 2.0 + 1.0
+    ew._chain = chain_from_function(
+        lambda x: torch.nn.functional.gelu(x) * 2.0 + 1.0, torch.randn(8, device=DEVICE)
+    )
 
     gemm_shapes = _GEMM_SHAPES[:3] if smoke else _GEMM_SHAPES
     for (m, n, k) in gemm_shapes:
@@ -158,5 +165,5 @@ def calibrate_host(smoke: bool = False, save: bool = True) -> dict[str, Any]:
         "optimizer_cost": result.optimizer_cost,
         "calibration_wall_s": elapsed,
         "samples": rows,
-        "cuda_note": "not measured on this host (no CUDA)" if not torch.cuda.is_available() else "",
+        "cuda_note": "CPU run, no CUDA" if not torch.cuda.is_available() else "",
     }
