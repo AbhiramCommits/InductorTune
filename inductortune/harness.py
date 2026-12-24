@@ -8,6 +8,7 @@ GFLOP/s and GB/s against the accelerator spec's roofline.
 
 from __future__ import annotations
 
+import random
 import statistics
 import time
 from dataclasses import asdict, dataclass, field
@@ -211,11 +212,20 @@ def benchmark_topk(
     bytes_moved: float | None = None,
     extra: dict[str, Any] | None = None,
 ) -> TuningResult:
-    """Rank by cost model, benchmark only the top-K survivors, pick the winner."""
+    """Benchmark ``top_k`` configs that fit and pick the fastest.
+
+    For the simulated accelerator these are the best by cost model. On a GPU they are a
+    fixed random sample: there the model's matmul picks were worse than chance
+    (``results/gpu/cost_model.json``).
+    """
     t_start = time.perf_counter()
     predicted = {c.key: simulate(c, problem, spec, placements=placements) for c in configs}
     ranked = sorted(configs, key=lambda c: predicted[c.key].total_ns)
-    # Benchmark each distinct executable tile once, in ranking order. A config that
+    rank_of = {cfg.key: rank for rank, cfg in enumerate(ranked)}
+    if not spec.scratchpad:
+        ranked = sorted(configs, key=lambda c: c.key)
+        random.Random(0).shuffle(ranked)
+    # Benchmark each distinct executable tile once, in this order. A config that
     # does not fit on the GPU makes room for the next one.
     distinct: list[KernelConfig] = []
     seen: set[tuple[Any, ...]] = set()
@@ -237,7 +247,7 @@ def benchmark_topk(
     table: list[dict[str, Any]] = []
     best_measured: tuple[float, KernelConfig] | None = None
     did_not_fit = 0
-    for rank, cfg in enumerate(distinct):
+    for cfg in distinct:
         if len(table) >= max(1, int(top_k)):
             break
         fn = runner(cfg)
@@ -248,7 +258,7 @@ def benchmark_topk(
             did_not_fit += 1
             continue
         row = {
-            "rank_predicted": rank,
+            "rank_predicted": rank_of[cfg.key],
             "config": cfg.to_dict(),
             "predicted_ns": round(predicted[cfg.key].total_ns, 3),
             "predicted_raw_spec_ns": round(predicted[cfg.key].raw_total_ns, 3),

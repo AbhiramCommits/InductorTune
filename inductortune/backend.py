@@ -27,7 +27,7 @@ import torch
 from torch.fx import GraphModule, Node
 
 from inductortune import __version__, ops
-from inductortune.accel_spec import SPECS, AcceleratorSpec
+from inductortune.accel_spec import AcceleratorSpec, default_spec
 from inductortune.cache import TuningCache
 from inductortune.env import EXEC_BACKEND
 from inductortune.lowering import Match, build_chain_module, match_graph
@@ -381,7 +381,7 @@ def inductortune_backend(
 ) -> Callable[..., Any]:
     """Dynamo backend entry point registered under ``backend="inductortune"``."""
     global _LAST_INFO, _ACTIVE_GM
-    spec = SPECS["cnm_v1"]
+    spec = default_spec()
     info: dict[str, Any] = {
         "backend": BACKEND_NAME,
         "inductortune_version": __version__,

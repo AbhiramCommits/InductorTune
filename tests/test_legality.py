@@ -114,3 +114,20 @@ def test_prune_leaves_a_healthy_search_space() -> None:
     assert 0 < len(survivors) < len(configs)
     assert report.legal == len(survivors)
     assert report.rejected_by_rule["fits_scratchpad"] > 0
+
+
+def test_gpu_rules_reject_tiles_that_spill_and_keep_the_fast_ones() -> None:
+    from inductortune.accel_spec import SPECS
+    from inductortune.legality import prune
+
+    gpu = SPECS["a40"]
+    gemm = {"op": "gemm", "M": 1024, "N": 1024, "K": 1024, "dtype": "float32", "elem_bytes": 4}
+    fast = KernelConfig(64, 128, 32, num_warps=4, num_stages=3)
+    spilled = KernelConfig(64, 128, 128, num_warps=4, num_stages=2)  # measured 7.6x slower
+    legal, report = prune([fast, spilled], gpu, gemm)
+    assert legal == [fast]
+    assert report.rejected_by_rule["register_limit"] == 1
+    # The simulated accelerator's burst rule used to reject this half-precision tile.
+    half = {**gemm, "dtype": "float16", "elem_bytes": 2}
+    assert prune([fast], gpu, half)[0] == [fast]
+    assert prune([fast], SPECS["cnm_v1"], half)[0] == []

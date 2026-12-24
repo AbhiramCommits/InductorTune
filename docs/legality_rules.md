@@ -1,5 +1,20 @@
 # Legality rules
 
+The six rules below describe the simulated accelerator `cnm_v1`. On a GPU
+(`"scratchpad": false` in the spec, e.g. `specs/a40.json`) only `divisibility`,
+`grid_bound` and `register_limit` apply:
+
+```
+registers = (tiles read per step + fp32 accumulator, in 32-bit words) / (32 × num_warps)
+```
+
+Rejected when `registers > 200`. The limit was picked from the A40 sweep in
+`results/gpu/cost_model_measurements.json`, so it is not an independent test. A
+kernel that needs too much shared memory is found when Triton raises
+`OutOfResources`, and skipped.
+
+# Rules of the simulated accelerator
+
 Candidates are rejected **before any benchmark**. `legality.prune` applies the
 rules in the order below; a config rejected by several rules is attributed to
 the first one, so `total == legal + Σ rejected_by_rule`.

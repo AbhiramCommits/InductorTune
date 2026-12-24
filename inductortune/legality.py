@@ -29,7 +29,11 @@ __all__ = [
     "bank_conflict_free",
     "warp_occupancy",
     "grid_bound",
+    "register_limit",
+    "tile_registers",
     "RULES",
+    "GPU_RULES",
+    "rules_for",
     "prune",
 ]
 
@@ -226,6 +230,36 @@ def grid_blocks(config: KernelConfig, problem: dict[str, Any]) -> int:
     return batch * math.ceil(m / max(1, config.block_m)) * math.ceil(n / max(1, config.block_n))
 
 
+#: An NVIDIA GPU has 255 registers per thread; addresses, masks and indices need some of
+#: them. The limit was chosen from the A40 sweep in ``results/gpu/cost_model_measurements.json``:
+#: the 83 kernels that need 208 or more were 2.2 to 16 times slower than the best one, most
+#: likely because registers spill to memory; with 112 to 192 the worst was 2.25 times slower.
+MAX_TILE_REGISTERS = 200
+
+
+def tile_registers(config: KernelConfig, problem: dict[str, Any]) -> float:
+    """32-bit registers per thread that hold the tiles of one loop step."""
+    bm, bn, bk = config.block_m, config.block_n, config.block_k
+    words = _elem_bytes(problem) / 4
+    if problem.get("op", "gemm") == "attention":
+        d = int(problem["D"])
+        # Q, K and V tiles; fp32 output accumulator and scores.
+        total = (bm + 2 * bn) * d * words + bm * d + bm * bn
+    else:
+        total = (bm + bn) * bk * words + bm * bn
+    return total / (32 * config.num_warps)
+
+
+def register_limit(config: KernelConfig, spec: AcceleratorSpec, problem: dict[str, Any]) -> RuleResult:
+    """GPU only: the tiles of one loop step must fit in registers."""
+    if problem.get("op", "gemm") == "elementwise":
+        return True, ""
+    need = tile_registers(config, problem)
+    if need <= MAX_TILE_REGISTERS:
+        return True, ""
+    return False, f"tiles need {need:.0f} registers per thread > {MAX_TILE_REGISTERS}"
+
+
 RULES: OrderedDict[str, Callable[[KernelConfig, AcceleratorSpec, dict], RuleResult]] = OrderedDict(
     (
         ("fits_scratchpad", fits_scratchpad),
@@ -236,6 +270,16 @@ RULES: OrderedDict[str, Callable[[KernelConfig, AcceleratorSpec, dict], RuleResu
         ("grid_bound", grid_bound),
     )
 )
+
+
+GPU_RULES: OrderedDict[str, Callable[[KernelConfig, AcceleratorSpec, dict], RuleResult]] = OrderedDict(
+    (("divisibility", divisibility), ("register_limit", register_limit), ("grid_bound", grid_bound))
+)
+
+
+def rules_for(spec: AcceleratorSpec):
+    """The scratchpad, burst and bank rules only describe the simulated accelerator."""
+    return RULES if spec.scratchpad else GPU_RULES
 
 
 @dataclass
@@ -282,13 +326,14 @@ def prune(
     problem: dict[str, Any],
 ) -> tuple[list[KernelConfig], PruneReport]:
     """Apply every legality rule in order and return survivors + accounting."""
+    rules = rules_for(spec)
     report = PruneReport(total=len(configs), legal=0)
-    report.rejected_by_rule = {name: 0 for name in RULES}
-    report.per_rule_failures = {name: 0 for name in RULES}
+    report.rejected_by_rule = {name: 0 for name in rules}
+    report.per_rule_failures = {name: 0 for name in rules}
     survivors: list[KernelConfig] = []
     for cfg in configs:
         rejected = False
-        for name, rule in RULES.items():
+        for name, rule in rules.items():
             ok, reason = rule(cfg, spec, problem)
             if not ok:
                 report.per_rule_failures[name] += 1

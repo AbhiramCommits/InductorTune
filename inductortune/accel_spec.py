@@ -42,6 +42,9 @@ class AcceleratorSpec:
     num_sram_banks: int = 8
     #: Maximum number of thread blocks the runtime accepts per launch.
     max_grid_blocks: int = 1_048_576
+    #: True for the imaginary accelerator. A GPU has caches and registers instead, and
+    #: Triton itself reports a kernel that needs too much shared memory.
+    scratchpad: bool = True
     #: free-form provenance / notes preserved across round trips
     extra: dict[str, Any] = field(default_factory=dict)
 
@@ -145,7 +148,14 @@ def load_spec(name: str = "cnm_v1") -> AcceleratorSpec:
     return AcceleratorSpec(name=name)
 
 
-SPECS: dict[str, AcceleratorSpec] = {"cnm_v1": load_spec("cnm_v1")}
+SPECS: dict[str, AcceleratorSpec] = {"cnm_v1": load_spec("cnm_v1"), "a40": load_spec("a40")}
+
+
+def default_spec() -> AcceleratorSpec:
+    """The GPU's description where Triton kernels run, else the simulated accelerator."""
+    from inductortune.env import CUDA_TRITON
+
+    return SPECS["a40" if CUDA_TRITON else "cnm_v1"]
 
 
 def register_spec(spec: AcceleratorSpec) -> AcceleratorSpec:
@@ -153,4 +163,4 @@ def register_spec(spec: AcceleratorSpec) -> AcceleratorSpec:
     return spec
 
 
-__all__ = ["AcceleratorSpec", "SPECS", "load_spec", "register_spec", "DEFAULT_SPEC_FILE"]
+__all__ = ["AcceleratorSpec", "SPECS", "default_spec", "load_spec", "register_spec", "DEFAULT_SPEC_FILE"]

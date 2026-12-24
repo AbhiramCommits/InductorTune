@@ -1,5 +1,9 @@
 # Cost model
 
+The model describes the simulated accelerator. On an A40 its best eight
+matmul kernels were slower than eight random ones (`results/gpu/cost_model.json`), so GPU tuning does not use it to
+choose what to benchmark.
+
 The model predicts the execution time of one `KernelConfig` on one problem for
 the `AcceleratorSpec` (default `cnm_v1`). All times are nanoseconds.
 
