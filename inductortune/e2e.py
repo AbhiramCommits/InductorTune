@@ -649,7 +649,7 @@ def run_placement_sweep(smoke: bool = False) -> dict[str, Any]:
         "host": capability_banner(),
         "cuda_note": "CPU run, no CUDA" if not CUDA_AVAILABLE else "",
         "spec": spec.describe(),
-        "schema": str(schema_path),
+        "schema": f"runs/{schema_path.name}",
         "entries": entries,
         "matrix": matrix,
         "best_by_op": best_by_op,
@@ -747,7 +747,7 @@ def run_e2e(smoke: bool = False, steps: int | None = None) -> dict[str, Any]:
         "inductor_hooks": hook_results,
         "pruning_speedup": pruning_speedup,
         "cache": {
-            "path": str(E2E_CACHE),
+            "path": str(E2E_CACHE).replace(str(Path.home()), "~"),
             "stats_after_runs": cold_cache.stats(),
             "cold_matches": len(cold_matches),
             "warm_matches": len(warm_matches),

@@ -209,9 +209,9 @@
     "baseline_ns": 530687.5
   },
   "cache": {
-    "path": "/Users/abhiramkasireddi/.cache/inductortune/e2e_tuning.db",
+    "path": "~/.cache/inductortune/e2e_tuning.db",
     "stats_after_runs": {
-      "path": "/Users/abhiramkasireddi/.cache/inductortune/e2e_tuning.db",
+      "path": "~/.cache/inductortune/e2e_tuning.db",
       "entries": 16,
       "total_tuning_seconds": 6.4019430809421465,
       "newest_entry_unix": 1794661693.671168

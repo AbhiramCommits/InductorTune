@@ -3,7 +3,7 @@
   "host": "[InductorTune] exec_backend=sim | torch 2.15.0 | cuda unavailable | triton unavailable | device=cpu | dtype=float32 | Darwin arm64",
   "cuda_note": "not measured on this host (no CUDA)",
   "spec": "cnm_v1: 16 cores x 256 KiB SRAM, 1024 GB/s HBM, 512 GB/s DMA, 64 TFLOP/s peak",
-  "schema": "/Users/abhiramkasireddi/InductorTune/runs/placement_costs.schema.json",
+  "schema": "runs/placement_costs.schema.json",
   "entries": [
     {
       "op": "gemm",
