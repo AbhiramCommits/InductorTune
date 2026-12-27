@@ -191,7 +191,7 @@ class TuningCache:
         total = self._conn.execute("SELECT COALESCE(SUM(tuning_time_s), 0) FROM tuning_cache").fetchone()[0]
         newest = self._conn.execute("SELECT MAX(created_at) FROM tuning_cache").fetchone()[0]
         return {
-            "path": str(self.path),
+            "path": str(self.path).replace(str(Path.home()), "~"),
             "entries": int(count),
             "total_tuning_seconds": float(total),
             "newest_entry_unix": float(newest) if newest else None,
